@@ -9,9 +9,11 @@ Updated 1 January 2027.
 - [x] Strict lint, static analysis, 20 Android tests
 - [x] In-app updater, tested end to end on the emulator (see `docs/SPIKES.md`)
 - [x] The experiment screens: glass over a map, steps, recording
-- [ ] **Owner:** signing key, app registration, Firebase and Cloudflare (`docs/SETUP.md`)
+- [x] Signing key, GitHub secrets, Firebase project, Worker and database
+- [x] v0.0.1 and v0.0.2 published. 0.0.1 updated itself to 0.0.2 from GitHub on the emulator
+- [ ] **Owner:** back up the signing key, register the app with Google, finish Firebase (`docs/SETUP.md`, steps 1 to 3)
 - [ ] **Owner:** run the three experiments on the S23+ and send the results
-- [ ] Sign in and a real push from the app, once Firebase exists
+- [ ] Sign in and a real push from the app, once the Firebase steps are done
 - [ ] Adjust the architecture to the phone results, then close Phase 0
 
 ## Next: Phase 1, design system and motion lab

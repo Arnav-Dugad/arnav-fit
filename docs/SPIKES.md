@@ -34,7 +34,8 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 ## 3. Worker: check a Firebase token, send a push
 
 - Done and tested in the real Workers runtime: 21 tests. They cover wrong project, wrong issuer, expired, future, unsigned and foreign-signed tokens, rate limits, device ownership and dead devices.
-- **Not proven yet:** a real token and a real push. Both need the Firebase project (`SETUP.md`, step 3).
+- The live Worker accepts a real Firebase token (from an anonymous test user) and refuses a changed or missing one.
+- **Not proven yet:** a real push. It needs the Firebase service account key (`SETUP.md`, step 3).
 
 ## 4. Recording with the screen off
 
@@ -61,7 +62,9 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 ## Extra: the in-app updater
 
-Tested on the emulator with real installs, from a local server.
+**From GitHub:** the public v0.0.1 download found, downloaded, verified and installed v0.0.2 on the emulator, then reopened and showed what's new. These were the real signed release builds, in "Ask me first" mode. Android asked once to allow notifications and once to allow installs.
+
+The cases below were tested with real installs, from a local server.
 
 | Case | Result |
 |---|---|
