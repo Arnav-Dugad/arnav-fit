@@ -39,6 +39,7 @@ The PC has 16 GB. Do not run a full build and the emulator at the same time.
 | Module | Job |
 |---|---|
 | `app` | Navigation, flavours, `app_name` (the only place the name lives) |
+| `gallery` | The design system by itself, as its own app. Made-up data and inline text are allowed here only |
 | `core:account` | Google sign-in, push registration, our server. Hidden when `app/google-services.json` is missing |
 | `core:model` | Pure Kotlin logic, no Android |
 | `core:designsystem` | Theme, type, Squircle, Ribbon, icons, components |
@@ -73,6 +74,8 @@ Modules are created when they get real code, never empty.
 1. Raise `arnavfit.versionName` in `gradle.properties`. The version code follows from it.
 2. Add a `## x.y.z` list to `CHANGELOG.md`. People read it in the app.
 3. Commit, then `git tag vX.Y.Z` and `git push origin vX.Y.Z`. CI tests, signs and publishes.
+
+The gallery: raise `arnavfit.look` in `gradle.properties`, then tag `look-N`. It becomes a pre-release, which the updater never sees.
 
 The app reads `releases/latest/download/update.json`, so a release without that file stops all updates.
 Test sign-in on the emulator: `-Parnavfit.testAnonymous=true` (debug and benchmark builds only).

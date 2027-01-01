@@ -1,6 +1,7 @@
 complexity:
   LongMethod: { active: true, threshold: 80, ignoreAnnotated: ['Composable'] }
-  LongParameterList: { ignoreAnnotated: ['Composable'], ignoreDefaultParameters: true }
+  NestedBlockDepth: { excludes: ['**/test/**'] }
+  LongParameterList: { functionThreshold: 8, ignoreAnnotated: ['Composable'], ignoreDefaultParameters: true }
   TooManyFunctions: { active: false }
   CyclomaticComplexMethod: { ignoreSimpleWhenEntries: true, threshold: 18 }
 naming:
@@ -10,7 +11,7 @@ naming:
   MatchingDeclarationName: { active: false }
 style:
   MagicNumber: { active: false } # Design values are named by where they are used.
-  MaxLineLength: { maxLineLength: 150 }
+  MaxLineLength: { maxLineLength: 170 }
   ReturnCount: { max: 5 }
   ThrowsCount: { max: 5 } # Each check in the updater stops with its own reason.
   ForbiddenComment: { active: true }

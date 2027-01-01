@@ -72,6 +72,7 @@
     <string name="rec_gap_off">Longest gap, screen off</string>
     <string name="rec_gaps">Gaps over 3 s</string>
     <string name="rec_accuracy">Typical accuracy</string>
+    <string name="rec_satellites">Satellites used</string>
     <string name="rec_distance">Raw distance</string>
     <string name="rec_screen_off">Screen off</string>
     <string name="rec_restarts">Came back after being stopped</string>

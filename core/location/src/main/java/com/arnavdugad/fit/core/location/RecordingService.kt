@@ -10,6 +10,9 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.location.GnssStatus
+import android.location.LocationManager
+import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.PowerManager
@@ -53,8 +56,31 @@ class RecordingService : Service() {
     @Volatile private var recordingId = 0L
     private val power by lazy { getSystemService(PowerManager::class.java) }
 
+    // Without this the S23+ let the processor sleep for seconds at a time once the screen was off.
+    private val awake by lazy { power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ArnavFit:recording").apply { setReferenceCounted(false) } }
+    private var awakeSince = 0L
+
+    /** False once recording ends, so a last point still on its way cannot take the lock again. */
+    @Volatile private var listening = false
+
+    private val onSatellites = object : GnssStatus.Callback() {
+        override fun onSatelliteStatusChanged(status: GnssStatus) {
+            recorder.saw((0 until status.satelliteCount).count(status::usedInFix))
+        }
+    }
+
+    /** Renewed while recording. If the service ever hangs, the lock lets go by itself. */
+    private fun stayAwake() {
+        if (!listening) return
+        val now = SystemClock.elapsedRealtime()
+        if (awake.isHeld && now - awakeSince < AWAKE_RENEW_MS) return
+        awakeSince = now
+        awake.acquire(AWAKE_MS)
+    }
+
     private val onFixes = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
+            stayAwake()
             val id = recordingId
             val screenOff = !power.isInteractive
             val fixes = result.locations.map {
@@ -113,6 +139,7 @@ class RecordingService : Service() {
             open.id
         } else {
             // Left open by an earlier boot. Close it at its last fix, which is all we know for sure.
+            recorder.forgetSatellites()
             open?.let { dao.finish(it.id, dao.lastFixAt(it.id) ?: it.startedElapsedMs, it.startBatteryPercent) }
             dao.start(
                 RecordingEntity(
@@ -130,6 +157,9 @@ class RecordingService : Service() {
     private fun listen() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return finish()
         recorder.refused.value = null
+        listening = true
+        stayAwake()
+        getSystemService(LocationManager::class.java).registerGnssStatusCallback(onSatellites, Handler(thread.looper))
         location.requestLocationUpdates(locationRequest(), onFixes, thread.looper).addOnFailureListener {
             Log.w(TAG, "No locations will arrive", it)
             recorder.refused.value = (it as? ApiException)?.statusCode ?: CommonStatusCodes.ERROR
@@ -137,7 +167,7 @@ class RecordingService : Service() {
     }
 
     private fun finish() {
-        location.removeLocationUpdates(onFixes)
+        quiet()
         val end = SystemClock.elapsedRealtime()
         scope.launch {
             order.withLock { dao.open()?.let { dao.finish(it.id, end, recorder.battery()) } }
@@ -145,8 +175,15 @@ class RecordingService : Service() {
         }
     }
 
-    override fun onDestroy() {
+    private fun quiet() {
+        listening = false
         location.removeLocationUpdates(onFixes)
+        getSystemService(LocationManager::class.java).unregisterGnssStatusCallback(onSatellites)
+        if (awake.isHeld) awake.release()
+    }
+
+    override fun onDestroy() {
+        quiet()
         recorder.running.value = false
         thread.quitSafely()
         scope.cancel()
@@ -189,6 +226,8 @@ class RecordingService : Service() {
     internal companion object {
         const val STOP = "com.arnavdugad.fit.STOP_RECORDING"
         private const val TAG = "Recording"
+        private const val AWAKE_MS = 10 * 60_000L
+        private const val AWAKE_RENEW_MS = 60_000L
         private const val CHANNEL = "recording"
         private const val NOTIFICATION = 1
         private const val INTERRUPTED = 2

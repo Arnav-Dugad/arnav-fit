@@ -35,6 +35,12 @@ private val Number = flex(750, width = 125f, round = 60f)
 /** Big numbers are wide and heavy, with digits that keep their width while they change. */
 val NumberStyle = style(Number, 750, 64.sp, 68.sp).copy(fontFeatureSettings = "tnum", letterSpacing = (-1).sp)
 
+/** The same wide numerals for cards and lists. */
+val MetricStyle = style(Number, 750, 30.sp, 34.sp).copy(fontFeatureSettings = "tnum", letterSpacing = (-0.4).sp)
+internal val CountStyle = NumberStyle.copy(fontSize = 150.sp, lineHeight = 160.sp)
+internal val RankStyle = style(flex(650, width = 110f, round = 40f), 650, 17.sp, 22.sp).copy(fontFeatureSettings = "tnum")
+internal val InitialStyle = style(flex(700, width = 105f, round = 60f), 700, 14.sp, 14.sp)
+
 internal val FitTypography = Typography(
     headlineLarge = style(Title, 600, 34.sp, 40.sp),
     titleLarge = style(Title, 600, 22.sp, 28.sp),

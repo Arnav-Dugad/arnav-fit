@@ -8,7 +8,7 @@ tasks.register<JavaExec>("detekt") {
     classpath = detekt
     mainClass = "io.gitlab.arturbosch.detekt.cli.Main"
     args(
-        "--input", "app/src,benchmark/src,core,feature",
+        "--input", "app/src,gallery/src,benchmark/src,core,feature",
         "--excludes", "**/build/**",
         "--config", "config/detekt/detekt.yml",
         "--build-upon-default-config",

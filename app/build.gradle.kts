@@ -14,9 +14,6 @@ if (hasFirebase) apply(plugin = "com.google.gms.google-services")
 val testAnonymous = providers.gradleProperty("arnavfit.testAnonymous").getOrElse("false")
 val releasePage = "https://github.com/Arnav-Dugad/arnav-fit/releases"
 
-/** Signing details live outside the repo: environment in CI, ~/.gradle/gradle.properties at home. */
-fun signing(name: String) = providers.environmentVariable("ARNAVFIT_$name").orElse(providers.gradleProperty("ARNAVFIT_$name")).orNull
-
 android {
     namespace = PACKAGE
     defaultConfig {
@@ -27,16 +24,6 @@ android {
         buildConfigField("String", "UPDATE_URL", "\"$releasePage/latest/download/update.json\"")
         buildConfigField("boolean", "TEST_ANONYMOUS", "false")
         if (!hasFirebase) resValue("string", "default_web_client_id", "")
-    }
-    signingConfigs {
-        signing("KEYSTORE")?.let { path ->
-            create("release") {
-                storeFile = file(path)
-                storePassword = signing("STORE_PASSWORD")
-                keyAlias = signing("KEY_ALIAS")
-                keyPassword = signing("KEY_PASSWORD")
-            }
-        }
     }
     buildTypes {
         debug {
@@ -52,8 +39,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Without a key the release stays unsigned. It never falls back to the debug key.
-            signingConfig = signingConfigs.findByName("release")
         }
         create("benchmark") {
             initWith(getByName("release"))

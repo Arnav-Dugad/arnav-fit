@@ -17,8 +17,8 @@ jobs:
       matrix:
         include:
           - { name: tests, tasks: "detekt test -x :benchmark:test" }
-          - { name: lint, tasks: ":app:lintGithubDebug :app:lintPlayDebug" }
-          - { name: release build, tasks: ":app:assembleGithubRelease :app:bundlePlayRelease" }
+          - { name: lint, tasks: ":app:lintGithubDebug :app:lintPlayDebug :gallery:lintDebug" }
+          - { name: release build, tasks: ":app:assembleGithubRelease :app:bundlePlayRelease :gallery:assembleRelease" }
     name: android (${{ matrix.name }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

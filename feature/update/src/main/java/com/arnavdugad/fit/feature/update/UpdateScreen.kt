@@ -243,7 +243,7 @@ private fun ModeRow(title: Int, text: Int, selected: Boolean, onClick: () -> Uni
             Text(stringResource(title), color = colors.onSurface, style = MaterialTheme.typography.labelLarge)
             Quiet(stringResource(text))
         }
-        Box(Modifier.size(24.dp)) { if (selected) Icon(FitIcons.Check, null, tint = colors.onSurface) }
+        Box(Modifier.size(24.dp)) { if (selected) Icon(FitIcons.Check.line, null, tint = colors.onSurface) }
     }
 }
 

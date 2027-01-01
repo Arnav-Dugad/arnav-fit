@@ -1,0 +1,42 @@
+name: Gallery
+# Shows a stage of the design for approval. A pre-release never becomes "latest", so the app's updater cannot see it.
+on:
+  push: { tags: ["look-*"] }
+permissions: { contents: read }
+concurrency: { group: release, cancel-in-progress: false }
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The tag must match the number in gradle.properties
+        run: test "$GITHUB_REF_NAME" = "look-$(sed -n 's/^arnavfit.look=//p' gradle.properties)"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { cache-read-only: true }
+      - name: Test
+        run: ./gradlew detekt :core:designsystem:testDebugUnitTest :core:model:test
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          ARNAVFIT_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          ARNAVFIT_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ARNAVFIT_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
+          base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.jks"
+          ARNAVFIT_KEYSTORE="$RUNNER_TEMP/release.jks" ./gradlew :gallery:assembleRelease --no-configuration-cache
+      - name: Check the signature
+        run: |
+          mkdir dist && cp gallery/build/outputs/apk/release/gallery-release.apk "dist/fit-$GITHUB_REF_NAME.apk"
+          $(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs dist/*.apk
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false --title "Design gallery ${GITHUB_REF_NAME#look-}" \
+            --notes-file docs/GALLERY.md dist/*.apk

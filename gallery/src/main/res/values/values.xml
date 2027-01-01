@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_name">Fit Look</string>
+    <color name="gallery_ground">#F3F6FA</color>
+    <color name="gallery_icon">#0A0F16</color>
+    <style name="Theme.Gallery" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/gallery_ground</item>
+    </style>
+</resources>

@@ -38,7 +38,9 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 - Second S23+ run: the total equals Samsung Health's count alone. Between the two runs both counters rose by the same amount, so the difference came from earlier in the day. Copied results now list each hour.
 
-**Still to measure on the S23+:** total compared with Samsung Health, with and without a watch.
+- Third S23+ run: the total equals what Samsung Health wrote. **Samsung Health writes one record for the whole day, and Health Connect spreads it evenly over the hours.** The phone's own counter has real hours.
+
+**Result:** use the unfiltered total for the day. Use the phone's own counter for anything by the hour, such as the track on Today. Not tested: a watch.
 
 ## 3. Worker: check a Firebase token, send a push
 
@@ -68,9 +70,22 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 - First S23+ run: 102 s and no points at all, with the screen on. The cause is not confirmed. The app never checked that location was on, and ignored a refusal from Google's location service. It now asks for what is missing and says why when nothing arrives.
 - Second S23+ run: 40 s, 25 points, 19 m accuracy, 30 s with the screen off. Points do arrive with the screen off, but this is too short to judge. The wait for the first point is now measured apart from the gaps.
 - Android restarted the service and allowed it to use location again without the app being opened. Samsung may behave differently. If it refuses, the app shows a notification to carry on with one tap.
-- There is no wake lock. If the phone shows gaps with the screen off, adding one is the first thing to try.
+- Third S23+ run: 45 s, 61% covered, and 6.9 s missing with the screen off. Accuracy was 17 m, so it may have been indoors. **Not passed.** 0.0.6 holds a wake lock while recording and reports the satellites used, so an indoor run can be told apart. Not yet proven on the phone.
 
 **Decision:** pass is at least 98% covered and no gap over 5 s in 30 minutes.
+
+## Extra: the design gallery
+
+*Does the whole look run at full speed?* The gallery drives itself and counts frames. Shrunk release build, emulator at 60 Hz:
+
+| Part | Emulator | S23+ |
+|---|---|---|
+| Race track, a whole day | 60 fps, 0.4% late | |
+| Scrolling | 59 fps, 0.9% late | |
+| Start, with the map loading behind it | 8.2% late | |
+| Fold up | 5.0% late | |
+
+Start and fold up rest between movements, so they have no frame rate. Their late frames are the ones to watch on the phone. Pass: 115 fps or more where there is one, and under 1% late.
 
 ## Extra: start-up and size
 

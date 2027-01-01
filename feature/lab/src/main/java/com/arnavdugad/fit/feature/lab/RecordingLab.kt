@@ -115,6 +115,7 @@ private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: R
         Fact(stringResource(R.string.rec_gap_off), stringResource(R.string.rec_seconds, stats.longestGapScreenOffMs / 1000.0))
         Fact(stringResource(R.string.rec_gaps), number.format(stats.gapsOver3s))
         Fact(stringResource(R.string.rec_accuracy), stringResource(R.string.rec_metres, stats.medianAccuracyM))
+        recorder.satellites()?.let { Fact(stringResource(R.string.rec_satellites), number.format(it)) }
         Fact(stringResource(R.string.rec_distance), stringResource(R.string.rec_metres, stats.rawDistanceM))
         Fact(stringResource(R.string.rec_screen_off), DateUtils.formatElapsedTime(stats.screenOffMs / 1000))
         Fact(stringResource(R.string.rec_restarts), number.format(summary.restarts))
@@ -125,10 +126,10 @@ private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: R
             String.format(
                 Locale.ROOT,
                 "recording seconds=%d warmUp=%.1fs fixes=%d coverage=%.1f%% longestGap=%.1fs screenOffGap=%.1fs gapsOver3s=%d " +
-                    "accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%% location=%s request=%s",
+                    "accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%% satellites=%s location=%s request=%s",
                 stats.durationMs / 1000, stats.warmUpMs / 1000.0, stats.fixCount, stats.coverage * 100, stats.longestGapMs / 1000.0,
                 stats.longestGapScreenOffMs / 1000.0, stats.gapsOver3s,
-                stats.medianAccuracyM, stats.screenOffMs / 1000, summary.restarts, summary.batteryUsedPercent ?: 0,
+                stats.medianAccuracyM, stats.screenOffMs / 1000, summary.restarts, summary.batteryUsedPercent ?: 0, recorder.satellites() ?: "none",
                 if (recorder.isLocationOn) "on" else "off", recorder.refusal.value ?: "ok",
             ),
         )

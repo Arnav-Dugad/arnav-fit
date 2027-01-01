@@ -17,6 +17,6 @@ rootProject.name = "arnav-fit"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-include(":app", ":benchmark")
+include(":app", ":gallery", ":benchmark")
 include(":core:account", ":core:model", ":core:designsystem", ":core:database", ":core:health", ":core:location", ":core:map")
 include(":feature:lab", ":feature:update")

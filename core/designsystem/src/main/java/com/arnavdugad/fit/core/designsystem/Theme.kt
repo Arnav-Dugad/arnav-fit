@@ -1,59 +1,93 @@
 package com.arnavdugad.fit.core.designsystem
 
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 
-/** The two ends of a person's Ribbon. The only saturated colours on screen. */
-data class RibbonColors(val start: Color, val end: Color)
+val LocalRibbon = staticCompositionLocalOf { RibbonKind.Mint.colors(isDark = true) }
+val LocalDark = staticCompositionLocalOf { true }
 
-val LocalRibbon = staticCompositionLocalOf { RibbonColors(Color(0xFF00C6A7), Color(0xFF8FE36B)) }
+/** True when the person asked Android to remove animations. Movement then becomes a cross-fade. */
+val LocalReduceMotion = staticCompositionLocalOf { false }
 
-// Working neutrals for the foundations build. Phase 1 replaces these with the OKLCH token set.
-private val Dark = darkColorScheme(
-    primary = Color(0xFFE9F0F7),
-    onPrimary = Color(0xFF0B1118),
-    background = Color(0xFF0A0F16),
-    onBackground = Color(0xFFE9F0F7),
-    surface = Color(0xFF0A0F16),
-    onSurface = Color(0xFFE9F0F7),
-    onSurfaceVariant = Color(0xFF9DACBC),
-    surfaceContainer = Color(0xFF131B25),
-    surfaceContainerHigh = Color(0xFF1C2632),
-    outlineVariant = Color(0xFF2A3645),
-    error = Color(0xFFFFB4A9),
+private const val INK = 255f
+
+internal val Dark: ColorScheme = darkColorScheme(
+    primary = Oklch(0.955f, 0.010f, INK).color(),
+    onPrimary = Oklch(0.170f, 0.018f, INK).color(),
+    background = Oklch(0.160f, 0.018f, INK).color(),
+    onBackground = Oklch(0.955f, 0.010f, INK).color(),
+    surface = Oklch(0.160f, 0.018f, INK).color(),
+    onSurface = Oklch(0.955f, 0.010f, INK).color(),
+    onSurfaceVariant = Oklch(0.735f, 0.026f, INK).color(),
+    surfaceContainer = Oklch(0.212f, 0.021f, INK).color(),
+    surfaceContainerHigh = Oklch(0.268f, 0.024f, INK).color(),
+    outlineVariant = Oklch(0.330f, 0.027f, INK).color(),
+    error = Oklch(0.800f, 0.110f, 25f).color(),
 )
-private val Light = lightColorScheme(
-    primary = Color(0xFF101923),
-    onPrimary = Color(0xFFF6F9FC),
-    background = Color(0xFFF3F6FA),
-    onBackground = Color(0xFF101923),
-    surface = Color(0xFFF3F6FA),
-    onSurface = Color(0xFF101923),
-    onSurfaceVariant = Color(0xFF526172),
-    surfaceContainer = Color(0xFFFFFFFF),
-    surfaceContainerHigh = Color(0xFFE6ECF3),
-    outlineVariant = Color(0xFFD5DEE8),
-    error = Color(0xFFB3261E),
+internal val Light: ColorScheme = lightColorScheme(
+    primary = Oklch(0.215f, 0.022f, INK).color(),
+    onPrimary = Oklch(0.985f, 0.004f, INK).color(),
+    background = Oklch(0.970f, 0.006f, INK).color(),
+    onBackground = Oklch(0.215f, 0.022f, INK).color(),
+    surface = Oklch(0.970f, 0.006f, INK).color(),
+    onSurface = Oklch(0.215f, 0.022f, INK).color(),
+    onSurfaceVariant = Oklch(0.480f, 0.030f, INK).color(),
+    surfaceContainer = Oklch(1f, 0f, INK).color(),
+    surfaceContainerHigh = Oklch(0.935f, 0.010f, INK).color(),
+    outlineVariant = Oklch(0.890f, 0.014f, INK).color(),
+    error = Oklch(0.520f, 0.190f, 27f).color(),
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun FitTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val ribbon = if (dark) RibbonColors(Color(0xFF00C6A7), Color(0xFF8FE36B)) else RibbonColors(Color(0xFF009E8A), Color(0xFF5DB52F))
-    CompositionLocalProvider(LocalRibbon provides ribbon) {
+fun FitTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    ribbon: RibbonKind = RibbonKind.Mint,
+    wide: Boolean = false,
+    reduceMotion: Boolean = animationsRemoved(),
+    content: @Composable () -> Unit,
+) {
+    val colors = remember(dark, ribbon, wide) { ribbon.colors(dark, wide) }
+    CompositionLocalProvider(LocalRibbon provides colors, LocalDark provides dark, LocalReduceMotion provides reduceMotion) {
         MaterialExpressiveTheme(
             colorScheme = if (dark) Dark else Light,
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = FitMotion,
             typography = FitTypography,
             content = content,
         )
     }
+}
+
+@Composable
+private fun animationsRemoved(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    fun read() = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    var removed by remember { mutableStateOf(read()) }
+    DisposableEffect(resolver) {
+        val watcher = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                removed = read()
+            }
+        }
+        resolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, watcher)
+        onDispose { resolver.unregisterContentObserver(watcher) }
+    }
+    return removed
 }

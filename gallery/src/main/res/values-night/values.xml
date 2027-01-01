@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gallery_ground">#0A0F16</color>
+    <style name="Theme.Gallery" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gallery_ground</item>
+    </style>
+</resources>

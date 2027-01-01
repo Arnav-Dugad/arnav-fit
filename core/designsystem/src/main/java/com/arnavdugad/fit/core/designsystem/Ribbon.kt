@@ -18,6 +18,10 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
@@ -38,7 +42,13 @@ private class Line {
  * while work is happening; at rest it holds still and costs nothing.
  */
 @Composable
-fun Ribbon(progress: () -> Float, modifier: Modifier = Modifier, alive: Boolean = false) {
+fun Ribbon(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    alive: Boolean = false,
+    thickness: Dp = 10.dp,
+    waves: Float = 1.5f,
+) {
     val colors = LocalRibbon.current
     val track = MaterialTheme.colorScheme.outlineVariant
     val line = remember { Line() }
@@ -49,16 +59,17 @@ fun Ribbon(progress: () -> Float, modifier: Modifier = Modifier, alive: Boolean 
     } else {
         null
     }
-    Canvas(modifier) {
-        val stroke = 10.dp.toPx()
-        wave(line.whole, drift?.value ?: 0f, stroke)
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Canvas(modifier.graphicsLayer { scaleX = if (mirrored) -1f else 1f }) {
+        val stroke = thickness.toPx()
+        wave(line.whole, drift?.value ?: 0f, stroke, waves)
         drawPath(line.whole, track, style = Stroke(stroke, cap = StrokeCap.Round))
         val amount = progress().coerceIn(0f, 1f)
         if (amount > 0f) drawLit(line, amount, stroke, colors)
     }
 }
 
-private fun DrawScope.wave(path: Path, phase: Float, inset: Float) {
+private fun DrawScope.wave(path: Path, phase: Float, inset: Float, waves: Float) {
     path.rewind()
     val width = size.width - inset * 2
     val height = size.height / 2 - inset
@@ -66,7 +77,7 @@ private fun DrawScope.wave(path: Path, phase: Float, inset: Float) {
         val t = i / STEPS.toFloat()
         // Calm at both ends, so the line always meets its edges at the same height.
         val envelope = sin(t * PI).toFloat()
-        val y = size.height / 2 + sin(t * TAU * 1.5f - phase) * height * envelope
+        val y = size.height / 2 + sin(t * TAU * waves - phase) * height * envelope
         val x = inset + width * t
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }

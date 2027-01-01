@@ -55,6 +55,24 @@ class Recorder @Inject constructor(
     /** Google's error code if it would not send locations to the current recording. */
     val refusal: StateFlow<Int?> = refused
 
+    private val satelliteCounts = mutableListOf<Int>()
+
+    /** Called about once a second while recording, on the recording thread. */
+    @Synchronized
+    internal fun saw(used: Int) {
+        satelliteCounts += used
+    }
+
+    @Synchronized
+    internal fun forgetSatellites() = satelliteCounts.clear()
+
+    /**
+     * The middle number of satellites used since recording started, or null if none was reported.
+     * Below about four, the phone was indoors or guessing from Wi-Fi.
+     */
+    @Synchronized
+    fun satellites(): Int? = satelliteCounts.sorted().getOrNull(satelliteCounts.size / 2)
+
     /** With this off, Android accepts a location request and then stays silent. */
     val isLocationOn: Boolean get() = context.getSystemService(LocationManager::class.java).isLocationEnabled
 

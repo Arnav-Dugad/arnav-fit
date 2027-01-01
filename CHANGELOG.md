@@ -2,6 +2,12 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.0.6
+
+- Recording keeps the phone awake enough to catch every second while the screen is off.
+- The recording result says how many satellites were used.
+- New colours, in dark and light.
+
 ## 0.0.5
 
 - Recording no longer counts the wait for the first point as a gap.
