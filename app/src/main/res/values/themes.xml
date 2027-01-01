@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="start_background">#F3F6FA</color>
+    <style name="Theme.Fit" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/start_background</item>
+    </style>
+    <style name="Theme.Fit.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/start_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Fit</item>
+    </style>
+</resources>

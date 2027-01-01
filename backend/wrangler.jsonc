@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "arnav-fit",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // database_id is filled in by `wrangler d1 create arnav-fit`. It is an identifier, not a secret.
+  "d1_databases": [{ "binding": "DB", "database_name": "arnav-fit", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  // The Firebase project id is public. FIREBASE_SERVICE_ACCOUNT is a secret: `wrangler secret put`.
+  "vars": { "FIREBASE_PROJECT_ID": "" }
+}

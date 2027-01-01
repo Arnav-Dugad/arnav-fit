@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_channel">Recording</string>
+    <string name="recording_title">Recording your route</string>
+    <string name="recording_text">Every point is saved as it arrives.</string>
+    <string name="recording_stop">Stop</string>
+    <string name="recording_interrupted_title">Recording paused by the system</string>
+    <string name="recording_interrupted_text">Your route so far is safe. Tap to carry on.</string>
+</resources>

@@ -1,0 +1,198 @@
+package com.arnavdugad.fit.core.location
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.HandlerThread
+import android.os.IBinder
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.arnavdugad.fit.core.database.FixEntity
+import com.arnavdugad.fit.core.database.RecordingDao
+import com.arnavdugad.fit.core.database.RecordingEntity
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import javax.inject.Inject
+
+/**
+ * Writes every location fix to the database the moment it arrives. Nothing is held in memory, so
+ * the most a crash can lose is the second in which it happens.
+ */
+@AndroidEntryPoint
+class RecordingService : Service() {
+    @Inject internal lateinit var dao: RecordingDao
+
+    @Inject internal lateinit var recorder: Recorder
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val order = Mutex()
+    private val thread = HandlerThread("fixes").apply { start() }
+    private val location by lazy { LocationServices.getFusedLocationProviderClient(this) }
+
+    @Volatile private var recordingId = 0L
+    private val power by lazy { getSystemService(PowerManager::class.java) }
+
+    private val onFixes = object : LocationCallback() {
+        override fun onLocationResult(result: LocationResult) {
+            val id = recordingId
+            val screenOff = !power.isInteractive
+            val fixes = result.locations.map {
+                FixEntity(
+                    recordingId = id,
+                    elapsedMs = it.elapsedRealtimeNanos / 1_000_000,
+                    latitude = it.latitude,
+                    longitude = it.longitude,
+                    accuracyM = it.accuracy,
+                    altitudeM = if (it.hasAltitude()) it.altitude else null,
+                    speedMps = if (it.hasSpeed()) it.speed else null,
+                    mock = it.isMock,
+                    screenOff = screenOff,
+                )
+            }
+            scope.launch { dao.add(fixes) }
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == STOP) {
+            finish()
+            return START_NOT_STICKY
+        }
+        // A null intent means the system brought us back after killing the process.
+        if (!goForeground()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        recorder.running.value = true
+        scope.launch { order.withLock { begin() } }
+        return START_STICKY
+    }
+
+    private fun goForeground(): Boolean = try {
+        ServiceCompat.startForeground(this, NOTIFICATION, ongoing(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        true
+    } catch (e: SecurityException) {
+        // Android does not let a location service restart itself from the background.
+        Log.w(TAG, "Could not resume in the background", e)
+        notifyInterrupted()
+        false
+    } catch (e: IllegalStateException) {
+        Log.w(TAG, "Could not resume in the background", e)
+        notifyInterrupted()
+        false
+    }
+
+    private suspend fun begin() {
+        if (recordingId != 0L) return
+        val open = dao.open()
+        recordingId = if (open != null && open.bootCount == recorder.bootCount()) {
+            dao.countRestart(open.id)
+            open.id
+        } else {
+            // Left open by an earlier boot. Close it at its last fix, which is all we know for sure.
+            open?.let { dao.finish(it.id, dao.lastFixAt(it.id) ?: it.startedElapsedMs, it.startBatteryPercent) }
+            dao.start(
+                RecordingEntity(
+                    startedAtMs = System.currentTimeMillis(),
+                    startedElapsedMs = SystemClock.elapsedRealtime(),
+                    bootCount = recorder.bootCount(),
+                    startBatteryPercent = recorder.battery(),
+                ),
+            )
+        }
+        listen()
+    }
+
+    @SuppressLint("MissingPermission") // Checked on the line above the request.
+    private fun listen() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return finish()
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, FIX_INTERVAL_MS)
+            .setMinUpdateIntervalMillis(FIX_INTERVAL_MS)
+            .setMaxUpdateDelayMillis(0)
+            .setWaitForAccurateLocation(false)
+            .build()
+        location.requestLocationUpdates(request, onFixes, thread.looper)
+    }
+
+    private fun finish() {
+        location.removeLocationUpdates(onFixes)
+        val end = SystemClock.elapsedRealtime()
+        scope.launch {
+            order.withLock { dao.open()?.let { dao.finish(it.id, end, recorder.battery()) } }
+            stopSelf()
+        }
+    }
+
+    override fun onDestroy() {
+        location.removeLocationUpdates(onFixes)
+        recorder.running.value = false
+        thread.quitSafely()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun openApp(): PendingIntent? = packageManager.getLaunchIntentForPackage(packageName)?.let {
+        PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    private fun builder(): NotificationCompat.Builder {
+        getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_LOW))
+        return NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_recording).setContentIntent(openApp())
+    }
+
+    private fun ongoing(): Notification {
+        val stop = PendingIntent.getService(
+            this, 0, Intent(this, RecordingService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return builder()
+            .setContentTitle(getString(R.string.recording_title))
+            .setContentText(getString(R.string.recording_text))
+            .setOngoing(true)
+            .setUsesChronometer(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .addAction(0, getString(R.string.recording_stop), stop)
+            .build()
+    }
+
+    private fun notifyInterrupted() {
+        val notification = builder()
+            .setContentTitle(getString(R.string.recording_interrupted_title))
+            .setContentText(getString(R.string.recording_interrupted_text))
+            .setAutoCancel(true)
+            .build()
+        getSystemService(NotificationManager::class.java).notify(INTERRUPTED, notification)
+    }
+
+    internal companion object {
+        const val STOP = "com.arnavdugad.fit.STOP_RECORDING"
+        private const val TAG = "Recording"
+        private const val CHANNEL = "recording"
+        private const val NOTIFICATION = 1
+        private const val INTERRUPTED = 2
+        private const val FIX_INTERVAL_MS = 1_000L
+    }
+}

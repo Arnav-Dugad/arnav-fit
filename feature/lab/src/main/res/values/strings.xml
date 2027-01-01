@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab_glass">Glass over a moving map</string>
+    <string name="lab_glass_hint">Can real blur keep up at full frame rate?</string>
+    <string name="lab_steps">Steps</string>
+    <string name="lab_steps_hint">Does Health Connect count this phone correctly?</string>
+    <string name="lab_recording">Recording with the screen off</string>
+    <string name="lab_recording_hint">Does every second survive in your pocket?</string>
+    <string name="lab_copy">Copy result</string>
+    <string name="lab_copied">Copied</string>
+
+    <string name="glass_blur">Real blur</string>
+    <string name="glass_tint">Tinted panel</string>
+    <string name="glass_run">Measure 10 seconds</string>
+    <string name="glass_running">Measuring</string>
+    <string name="glass_intro">The map moves by itself while every frame is timed.</string>
+    <string name="glass_result">%1$.0f fps · %2$.1f%% late</string>
+    <string name="glass_detail">p50 %1$.1f · p95 %2$.1f · p99 %3$.1f ms, %4$.1f ms allowed</string>
+    <string name="glass_tint_note">In this mode the map draws on its own surface, so these times cover the panel and controls only.</string>
+
+    <string name="steps_why">See today’s steps and check they aren’t counted twice. They stay on your phone.</string>
+    <string name="steps_allow">Allow steps</string>
+    <string name="steps_denied">Steps are off. You can allow them in Health Connect whenever you like.</string>
+    <string name="steps_open_settings">Open Health Connect</string>
+    <string name="steps_missing">Health Connect isn’t available on this phone.</string>
+    <string name="steps_error">Health Connect didn’t answer. Try again in a moment.</string>
+    <string name="steps_today">steps today</string>
+    <string name="steps_phone">Counted by this phone</string>
+    <string name="steps_sources">Sources</string>
+    <string name="steps_read">Time to read</string>
+    <string name="steps_ms">%1$d ms</string>
+    <string name="steps_unknown">Not reported</string>
+    <string name="steps_refresh">Read again</string>
+
+    <string name="rec_why">Start, lock the phone, and carry it for 30 minutes. Your route stays on this phone.</string>
+    <string name="rec_start">Start recording</string>
+    <string name="rec_resume">Carry on recording</string>
+    <string name="rec_stop">Stop</string>
+    <string name="rec_denied">Recording needs precise location while you use the app.</string>
+    <string name="rec_settings">Open app settings</string>
+    <string name="rec_time">Time</string>
+    <string name="rec_fixes">Points saved</string>
+    <string name="rec_coverage">Seconds covered</string>
+    <string name="rec_gap">Longest gap</string>
+    <string name="rec_gaps">Gaps over 3 s</string>
+    <string name="rec_accuracy">Typical accuracy</string>
+    <string name="rec_distance">Raw distance</string>
+    <string name="rec_screen_off">Screen off</string>
+    <string name="rec_restarts">Came back after being stopped</string>
+    <string name="rec_battery">Battery used</string>
+    <string name="rec_percent">%1$.1f%%</string>
+    <string name="rec_percent_whole">%1$d%%</string>
+    <string name="rec_seconds">%1$.1f s</string>
+    <string name="rec_metres">%1$.0f m</string>
+</resources>

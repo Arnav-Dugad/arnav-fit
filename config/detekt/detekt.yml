@@ -1,0 +1,20 @@
+complexity:
+  LongMethod: { active: true, threshold: 80, ignoreAnnotated: ['Composable'] }
+  LongParameterList: { ignoreAnnotated: ['Composable'], ignoreDefaultParameters: true }
+  TooManyFunctions: { active: false }
+  CyclomaticComplexMethod: { ignoreSimpleWhenEntries: true, threshold: 18 }
+naming:
+  FunctionNaming: { ignoreAnnotated: ['Composable'] }
+  TopLevelPropertyNaming: { constantPattern: '[A-Z][A-Za-z0-9_]*', propertyPattern: '[A-Za-z][A-Za-z0-9]*', privatePropertyPattern: '[A-Za-z][A-Za-z0-9]*' }
+  ObjectPropertyNaming: { constantPattern: '[A-Z][A-Za-z0-9_]*', propertyPattern: '[A-Za-z][A-Za-z0-9]*', privatePropertyPattern: '[A-Za-z][A-Za-z0-9]*' }
+  MatchingDeclarationName: { active: false }
+style:
+  MagicNumber: { active: false } # Design values are named by where they are used.
+  MaxLineLength: { maxLineLength: 150 }
+  ReturnCount: { max: 5 }
+  ThrowsCount: { max: 5 } # Each check in the updater stops with its own reason.
+  ForbiddenComment: { active: true }
+  LoopWithTooManyJumpStatements: { maxJumpCount: 2 }
+exceptions:
+  SwallowedException: { active: false } # Failures become a state the user sees.
+  TooGenericExceptionCaught: { active: true }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="start_background">#0A0F16</color>
+    <style name="Theme.Fit" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/start_background</item>
+    </style>
+</resources>

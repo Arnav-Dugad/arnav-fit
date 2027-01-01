@@ -1,0 +1,110 @@
+package com.arnavdugad.fit.core.database
+
+import android.content.Context
+import androidx.room3.ColumnInfo
+import androidx.room3.Dao
+import androidx.room3.Database
+import androidx.room3.Entity
+import androidx.room3.ForeignKey
+import androidx.room3.Insert
+import androidx.room3.PrimaryKey
+import androidx.room3.Query
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Singleton
+
+/** A recording. It is open until [endedElapsedMs] is set, so a killed app can find it again. */
+@Entity(tableName = "recording")
+data class RecordingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startedAtMs: Long,
+    val startedElapsedMs: Long,
+    /** Elapsed time restarts at boot, so times are only comparable within one boot. */
+    val bootCount: Int,
+    val startBatteryPercent: Int,
+    val endedElapsedMs: Long? = null,
+    val endBatteryPercent: Int? = null,
+    /** How often the service came back after the system stopped it. */
+    @ColumnInfo(defaultValue = "0") val restarts: Int = 0,
+)
+
+@Entity(
+    tableName = "fix",
+    primaryKeys = ["recordingId", "elapsedMs"],
+    foreignKeys = [
+        ForeignKey(
+            entity = RecordingEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recordingId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class FixEntity(
+    val recordingId: Long,
+    val elapsedMs: Long,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyM: Float,
+    val altitudeM: Double?,
+    val speedMps: Float?,
+    val mock: Boolean,
+    val screenOff: Boolean,
+)
+
+@Dao
+interface RecordingDao {
+    @Insert
+    suspend fun start(recording: RecordingEntity): Long
+
+    /** The same fix can be delivered twice; the second copy is ignored. */
+    @Insert(onConflict = androidx.room3.OnConflictStrategy.IGNORE)
+    suspend fun add(fixes: List<FixEntity>)
+
+    @Query("UPDATE recording SET endedElapsedMs = :elapsedMs, endBatteryPercent = :battery WHERE id = :id")
+    suspend fun finish(id: Long, elapsedMs: Long, battery: Int)
+
+    @Query("UPDATE recording SET restarts = restarts + 1 WHERE id = :id")
+    suspend fun countRestart(id: Long)
+
+    @Query("SELECT * FROM recording WHERE endedElapsedMs IS NULL ORDER BY id DESC LIMIT 1")
+    suspend fun open(): RecordingEntity?
+
+    @Query("SELECT * FROM recording ORDER BY id DESC LIMIT 1")
+    fun latest(): Flow<RecordingEntity?>
+
+    @Query("SELECT * FROM recording ORDER BY id DESC LIMIT 1")
+    suspend fun newest(): RecordingEntity?
+
+    @Query("SELECT * FROM fix WHERE recordingId = :id ORDER BY elapsedMs")
+    suspend fun fixes(id: Long): List<FixEntity>
+
+    @Query("SELECT COUNT(*) FROM fix WHERE recordingId = :id")
+    fun fixCount(id: Long): Flow<Int>
+
+    @Query("SELECT MAX(elapsedMs) FROM fix WHERE recordingId = :id")
+    suspend fun lastFixAt(id: Long): Long?
+}
+
+@Database(entities = [RecordingEntity::class, FixEntity::class], version = 1)
+abstract class FitDatabase : RoomDatabase() {
+    abstract fun recordings(): RecordingDao
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal object DatabaseModule {
+    @Provides
+    @Singleton
+    fun database(@ApplicationContext context: Context): FitDatabase =
+        Room.databaseBuilder(context, FitDatabase::class.java, "fit.db").build()
+
+    @Provides
+    fun recordings(database: FitDatabase): RecordingDao = database.recordings()
+}

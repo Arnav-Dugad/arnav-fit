@@ -1,0 +1,43 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+concurrency: { group: release, cancel-in-progress: false }
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The tag must match the version in gradle.properties
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^arnavfit.versionName=//p' gradle.properties)"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { cache-read-only: true }
+      - name: Test
+        run: ./gradlew detekt test -x :benchmark:test
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          ARNAVFIT_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          ARNAVFIT_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ARNAVFIT_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Run scripts/create-keystore.ps1 first"; exit 1; }
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
+          base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.jks"
+          ARNAVFIT_KEYSTORE="$RUNNER_TEMP/release.jks" ./gradlew :app:assembleGithubRelease --no-configuration-cache
+      - name: Check the signature
+        run: $(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/github/release/app-github-release.apk
+      - run: node scripts/release-files.mjs app/build/outputs/apk/github/release/app-github-release.apk dist
+      # update.json goes live with everything else, because the release stays a draft until it is complete.
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Arnav Fit ${GITHUB_REF_NAME#v}" \
+            --notes-file dist/notes.md dist/*.apk dist/update.json dist/SHA256SUMS.txt
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest

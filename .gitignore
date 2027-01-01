@@ -1,0 +1,27 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.DS_Store
+# secrets: never commit
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+*service-account*.json
+.dev.vars
+.env
+.env.*
+# backend
+node_modules/
+.wrangler/
+coverage/
+# local artefacts
+*.apk
+*.aab
+*.hprof
+# the owner's product brief: kept locally, not published
+/BRIEF.md
