@@ -2,7 +2,7 @@
 
 Phase 0 asks four questions. **The emulator can show that something works. Only the S23+ can show that it is fast enough**, so phone columns stay empty until measured there.
 
-Emulator: Android 17 (API 37.0), x86_64, 60 Hz, debug build, on a Windows 11 PC. Phone: Galaxy S23+, release build, 120 Hz.
+Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build unless a line says otherwise. Phone: Galaxy S23+, release build, 120 Hz.
 
 ## 1. Glass over a moving map
 
@@ -15,7 +15,8 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, debug build, on a Windows 11 PC.
 | p50 / p95 / p99 | 17.8 / 24.4 / 28.6 ms | 18.0 / 18.6 / 18.7 ms | | |
 
 - **It works.** MapLibre Compose 0.22 can draw through a TextureView (`AndroidRenderMode.Texture`), and Haze 2.3 blurs that correctly. With a SurfaceView there is nothing to sample, as the brief suspected.
-- Blur costs more in the slowest frames: p99 is 10 ms higher on the emulator. At 120 Hz a frame has 8.3 ms, so the phone decides.
+- In the debug build, blur makes the slowest frames slower: p99 is 10 ms higher.
+- In a shrunk release-type build that cost nearly disappears: 60 fps, 0.3% late, p50 / p95 / p99 of 17.5 / 18.1 / 18.5 ms with blur on. That is promising, but at 120 Hz a frame has 8.3 ms, so the phone decides.
 - In tint mode the map draws on its own surface, so those numbers cover the panel only, not the map.
 
 **Decision:** pass on the phone is at least 115 fps and under 1% late. If blur fails, use the tinted panel over the map and keep blur elsewhere. The switch is one argument, `sampleable`, in `RouteMap`.
@@ -52,6 +53,11 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, debug build, on a Windows 11 PC.
 - There is no wake lock. If the phone shows gaps with the screen off, adding one is the first thing to try.
 
 **Decision:** pass is at least 98% covered and no gap over 5 s in 30 minutes.
+
+## Extra: start-up and size
+
+- Cold start in the release-type build on the emulator: 1.2 to 1.5 s over three runs, without a Baseline Profile. The target is under 1 s on the S23+.
+- Release APK: 22 MB.
 
 ## Extra: the in-app updater
 
