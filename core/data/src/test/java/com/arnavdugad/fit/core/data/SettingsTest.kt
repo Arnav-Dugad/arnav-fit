@@ -14,7 +14,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 
 /** In memory, because DataStore's file storage cannot replace a file on a Windows computer. */
-private class MemoryStore : DataStore<Preferences> {
+internal class MemoryStore : DataStore<Preferences> {
     override val data = MutableStateFlow(emptyPreferences())
     override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = transform(data.value).also { data.value = it }
 }

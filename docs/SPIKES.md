@@ -40,6 +40,8 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 - Third S23+ run: the total equals what Samsung Health wrote. **Samsung Health writes one record for the whole day, and Health Connect spreads it evenly over the hours.** The phone's own counter has real hours.
 
+- Health Connect's totals only count apps on its own source list. An app gets there when the person gives it access on Health Connect's screen, not when a permission is granted with adb. Tests have to do the same, or every total is 0.
+
 **Result:** use the unfiltered total for the day. Use the phone's own counter for anything by the hour, such as the track on Today. Not tested: a watch.
 
 ## 3. Worker: check a Firebase token, send a push

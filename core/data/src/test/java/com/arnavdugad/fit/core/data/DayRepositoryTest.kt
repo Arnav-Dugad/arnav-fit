@@ -20,7 +20,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-private class FakeDao : DayDao {
+internal class FakeDao : DayDao {
     val rows = MutableStateFlow(emptyMap<Pair<String, Long>, DayEntity>())
 
     override suspend fun save(days: List<DayEntity>) {
@@ -37,7 +37,7 @@ private class FakeDao : DayDao {
     }
 }
 
-private class FakeHealth : DailySource {
+internal class FakeHealth : DailySource {
     var allowed = true
     var failOn: LocalDate? = null
     val totals = mutableMapOf<LocalDate, Double>()
