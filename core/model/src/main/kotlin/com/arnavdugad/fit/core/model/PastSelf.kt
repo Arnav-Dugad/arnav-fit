@@ -55,10 +55,10 @@ fun usualDay(date: LocalDate, days: List<Day>): Day? {
     return Day(date, reached.last(), reached)
 }
 
-/** The next one ahead, or the closest one behind if nobody is. */
-fun PastTrack.chase(): Chase {
-    val mine = amount(0, 1f)
-    val theirs = rivals.indices.map { rivals[it] to amount(it + 1, 1f) }
+/** The next one ahead, or the closest one behind if nobody is. [time] runs 0..1 until now. */
+fun PastTrack.chase(time: Float = 1f): Chase {
+    val mine = amount(0, time)
+    val theirs = rivals.indices.map { rivals[it] to amount(it + 1, time) }
     val ahead = theirs.filter { it.second > mine }.minByOrNull { it.second }
     val behind = theirs.maxByOrNull { it.second }
     return when {

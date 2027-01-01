@@ -21,6 +21,14 @@ internal class MemoryStore : DataStore<Preferences> {
 
 class SettingsTest {
     @Test
+    fun `cards keep their order, and new metrics go to the end`() = runTest {
+        val settings = Settings(MemoryStore())
+        assertEquals(Metric.entries, settings.choices.first().order)
+        settings.order(listOf(Metric.Floors, Metric.Steps))
+        assertEquals(listOf(Metric.Floors, Metric.Steps, Metric.Distance), settings.choices.first().order)
+    }
+
+    @Test
     fun `choices are kept and start empty`() = runTest {
         val settings = Settings(MemoryStore())
         assertEquals(Choices(), settings.choices.first())

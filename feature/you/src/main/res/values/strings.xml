@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="you">You</string>
+    <string name="ribbon">Your Ribbon</string>
+    <string name="ribbon_hint">It is you, everywhere in the app.</string>
+    <string name="rest">Rest days</string>
+    <string name="rest_hint">Days without a goal. They keep your streak.</string>
+    <string name="rest_all">One day a week has to count.</string>
+    <string name="off">Take today off</string>
+    <string name="off_hint">Ill, or just not today. Your streak waits.</string>
+    <string name="units">Distance in</string>
+    <string name="units_km">Kilometres</string>
+    <string name="units_miles">Miles</string>
+    <string name="health">Steps from Health Connect</string>
+    <string name="health_on">Allowed</string>
+    <string name="health_off">Not allowed yet</string>
+    <string name="health_missing">Not on this phone</string>
+</resources>

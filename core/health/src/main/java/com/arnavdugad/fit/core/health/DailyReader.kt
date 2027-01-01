@@ -27,6 +27,9 @@ import javax.inject.Inject
 
 /** Where whole days come from. An interface, so everything above it is tested without a phone. */
 interface DailySource {
+    /** False on a phone without Health Connect. */
+    val isAvailable: Boolean
+
     suspend fun isAllowed(metric: Metric): Boolean
 
     /** Null when Health Connect could not answer. A day without data is a [Day] with a total of 0. */
@@ -36,9 +39,10 @@ interface DailySource {
 class DailyReader @Inject constructor(@ApplicationContext private val context: Context, private val thisPhone: PhoneSource) : DailySource {
     private val client by lazy { HealthConnectClient.getOrCreate(context) }
 
+    override val isAvailable: Boolean get() = HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
+
     override suspend fun isAllowed(metric: Metric): Boolean =
-        HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE &&
-            permission(metric) in client.permissionController.getGrantedPermissions()
+        isAvailable && permission(metric) in client.permissionController.getGrantedPermissions()
 
     override suspend fun day(metric: Metric, date: LocalDate, now: Instant, zone: ZoneId): Day? {
         val start = date.atStartOfDay(zone).toInstant()
@@ -83,6 +87,8 @@ class DailyReader @Inject constructor(@ApplicationContext private val context: C
     }
 
     companion object {
+        val permissions: Set<String> get() = Metric.entries.map(::permission).toSet()
+
         fun permission(metric: Metric): String = when (metric) {
             Metric.Steps -> HealthPermission.getReadPermission(StepsRecord::class)
             Metric.Distance -> HealthPermission.getReadPermission(DistanceRecord::class)

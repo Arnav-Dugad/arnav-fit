@@ -23,11 +23,20 @@ private const val GRID = 108f
  * the same line makes the app icon and the opening: after a change here, run scripts/logo.py.
  */
 private const val LINE = "M24,82 C33,62 40,44 47,31 C51,23 57,23 61,31 C68,45 74,60 81,76 C85,86 76,89 70,80 C62,68 50,62 33,63"
-private const val WEIGHT = 10.5f
+internal const val WEIGHT = 10.5f
 
 /** Where the line starts to pass over itself, and where the cut beside it begins. */
-private const val OVER = 0.74f
-private const val GAP = 0.9f
+internal const val OVER = 0.74f
+internal const val GAP = 0.9f
+internal const val AIR = 5f
+
+/** The gradient runs from the first of these to the second. */
+internal val LogoLight = Offset(24f, 84f) to Offset(84f, 26f)
+
+internal fun logoPoints(count: Int): List<Offset> {
+    val measure = PathMeasure().apply { setPath(PathParser().parsePathString(LINE).toPath(), false) }
+    return List(count) { measure.getPosition(measure.length * it / (count - 1)) }
+}
 
 /** The logo drawn up to [progress]. [ground] must be the colour behind it: it makes the gap at the fold. */
 @Composable
@@ -42,7 +51,7 @@ fun Logo(ground: Color, modifier: Modifier = Modifier, colors: RibbonColors = Lo
 
 private fun DrawScope.mark(measure: PathMeasure, part: Path, progress: Float, colors: RibbonColors, ground: Color) {
     if (progress <= 0f) return
-    val brush = Brush.linearGradient(listOf(colors.start, colors.end), Offset(24f, 84f), Offset(84f, 26f))
+    val brush = Brush.linearGradient(listOf(colors.start, colors.end), LogoLight.first, LogoLight.second)
     fun piece(from: Float, to: Float, width: Float, paint: Brush, cap: StrokeCap) {
         part.rewind()
         measure.getSegment(measure.length * from, measure.length * to, part)
@@ -50,7 +59,7 @@ private fun DrawScope.mark(measure: PathMeasure, part: Path, progress: Float, co
     }
     piece(0f, minOf(progress, OVER), WEIGHT, brush, StrokeCap.Round)
     if (progress > OVER) {
-        if (progress > GAP) piece(GAP, progress, WEIGHT + 5f, Brush.linearGradient(listOf(ground, ground)), StrokeCap.Round)
+        if (progress > GAP) piece(GAP, progress, WEIGHT + AIR, Brush.linearGradient(listOf(ground, ground)), StrokeCap.Round)
         piece(OVER - 0.02f, progress, WEIGHT, brush, StrokeCap.Round)
     }
 }

@@ -3,6 +3,7 @@
     <!-- Only the test app writes, to have something to read. -->
     <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_FLOORS_CLIMBED" />
 
     <application>
         <!-- Health Connect refuses apps that cannot explain why they ask. -->

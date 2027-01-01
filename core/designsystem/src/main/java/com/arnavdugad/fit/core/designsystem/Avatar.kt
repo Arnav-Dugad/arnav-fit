@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,12 +23,11 @@ fun initials(name: String): String = name.trim().split(Regex("\\s+")).filter { i
 
 /** A person, made from their Ribbon. The name is always beside it, so it is silent to TalkBack. */
 @Composable
-fun Avatar(name: String, ribbon: RibbonColors, modifier: Modifier = Modifier, size: Dp = 44.dp) {
-    val letters = remember(name) { initials(name) }
+fun Avatar(name: String, ribbon: RibbonColors, modifier: Modifier = Modifier, size: Dp = 44.dp, mark: String = initials(name)) {
     // Sized from the circle, not the font scale, so letters always fit inside.
-    val text = with(LocalDensity.current) { (size * 0.38f).toSp() }
+    val text = with(LocalDensity.current) { (size * if (mark.length > 2) 0.3f else 0.38f).toSp() }
     Box(
         modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(ribbon.start, ribbon.end))).clearAndSetSemantics {},
         Alignment.Center,
-    ) { Text(letters, color = onRibbon(LocalDark.current), style = InitialStyle.copy(fontSize = text, lineHeight = text)) }
+    ) { Text(mark, color = onRibbon(LocalDark.current), style = InitialStyle.copy(fontSize = text, lineHeight = text)) }
 }

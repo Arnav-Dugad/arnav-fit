@@ -72,7 +72,7 @@ fun SoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 }
 
 @Composable
-fun RoundButton(icon: FitIcon, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false) {
+fun RoundButton(icon: FitIcon, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val touch = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
     Box(
@@ -81,9 +81,9 @@ fun RoundButton(icon: FitIcon, label: String, onClick: () -> Unit, modifier: Mod
             .scale(pressScale(touch))
             .clip(CircleShape)
             .background(colors.surfaceContainerHigh)
-            .clickable(touch, null, role = Role.Button, onClick = onClick),
+            .clickable(touch, null, enabled, role = Role.Button, onClick = onClick),
         Alignment.Center,
-    ) { Icon(if (filled) icon.filled else icon.line, label, tint = colors.onSurface) }
+    ) { Icon(if (filled) icon.filled else icon.line, label, tint = if (enabled) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.45f)) }
 }
 
 /** One choice out of a few. The thumb slides, and can be seen moving between options. */
@@ -187,7 +187,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
 
 /** A number of the day. [progress] is the share of the usual day, drawn as a thin Ribbon. */
 @Composable
-fun MetricCard(title: String, value: String, unit: String, progress: Float, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun MetricCard(title: String, value: String, unit: String, progress: Float, modifier: Modifier = Modifier, note: String? = null, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     val shown by animateFloatAsState(progress, FitMotion.fluid(), label = "progress")
     SolidCard(modifier.semantics(mergeDescendants = true) {}, onClick) {
@@ -197,6 +197,7 @@ fun MetricCard(title: String, value: String, unit: String, progress: Float, modi
             if (unit.isNotEmpty()) Text(unit, Modifier.alignByBaseline().padding(start = 4.dp), colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         Ribbon({ shown }, Modifier.padding(top = 6.dp).fillMaxWidth().height(22.dp), thickness = 6.dp, waves = 1f)
+        if (note != null) Quiet(note)
     }
 }
 

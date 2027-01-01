@@ -1,5 +1,8 @@
 package com.arnavdugad.fit.core.designsystem
 
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Spacer
@@ -36,10 +39,14 @@ import kotlinx.coroutines.flow.drop
 import kotlin.math.abs
 import kotlin.math.hypot
 
-/** How one person looks on the track. */
-data class Racer(val name: String, val ribbon: RibbonColors)
+/** How one person looks on the track. [mark] is what fits in their circle. */
+data class Racer(val name: String, val ribbon: RibbonColors, val mark: String = initials(name))
 
 private const val SAMPLES = 200
+private const val LANE_POINTS = 60
+
+/** Your Ribbon's width, as a part of a lane. */
+private const val MINE = 0.74f
 
 /**
  * A winding course with one lane per person. Each Ribbon reaches as far as its owner has got, and
@@ -69,8 +76,11 @@ fun RaceTrack(
     val light = remember(dark) { RibbonLight(dark) }
     val course = remember(day) { Course(day) }
     val scrub by rememberUpdatedState(onScrub)
+    val opening = LocalOpening.current
+    val spot = remember { mutableStateOf(Offset.Zero) }
     Spacer(
         modifier
+            .then(if (opening == null) Modifier else Modifier.onGloballyPositioned { spot.value = it.positionInRoot() })
             .semantics { contentDescription = summary }
             .pointerInput(day, me) {
                 detectHorizontalDragGestures(
@@ -86,10 +96,13 @@ fun RaceTrack(
                 val lane = 13.dp.toPx()
                 course.layout(size, lane, margin = 15.dp.toPx())
                 val style = InitialStyle.copy(fontSize = (10.dp).toSp(), lineHeight = (10.dp).toSp(), color = onRibbon(dark))
-                val marks = racers.map { measurer.measure(initials(it.name), style) }
+                val marks = racers.map { measurer.measure(it.mark, style) }
                 val along = racers.map { racer -> Brush.verticalGradient(listOf(racer.ribbon.end, racer.ribbon.start)) }
+                // The lane as it will be, for the logo's line to lie down on.
+                opening?.lane = Lane(List(LANE_POINTS) { course.point(me, day.place(me, 1f) * it / (LANE_POINTS - 1)) + spot.value }, lane * MINE)
                 onDrawBehind {
                     val at = now()
+                    val own = opening?.own() ?: 1f
                     ground(course, lane, colors.surfaceContainer, colors.outlineVariant)
                     // Last place first, so leaders lie on top. You are always on top of everyone.
                     val order = day.order(at).reversed().filter { it != me } + me
@@ -100,11 +113,12 @@ fun RaceTrack(
                         } else {
                             along[person]
                         }
-                        ribbon(course, person, place, brush, colors.surfaceContainer, lane * if (person == me) 0.74f else 0.56f)
+                        ribbon(course, person, place, brush, colors.surfaceContainer, lane * if (person == me) MINE else 0.56f, if (person == me) own else 1f)
                     }
                     for (person in order) {
                         val place = (day.place(person, at) * reveal.value).coerceIn(0f, 1f)
-                        val radius = lane * if (person == me) 1.02f else 0.74f
+                        val radius = lane * if (person == me) 1.02f * own else 0.74f
+                        if (radius <= 0f) continue
                         head(course.point(person, place), racers[person].ribbon, marks[person], radius, person == me, colors.surfaceContainer)
                     }
                 }
@@ -121,10 +135,10 @@ private fun DrawScope.ground(course: Course, lane: Float, road: Color, line: Col
 }
 
 /** A gap in the road's colour under each Ribbon keeps crossings crisp: one clearly passes over. */
-private fun DrawScope.ribbon(course: Course, person: Int, place: Float, brush: Brush, road: Color, width: Float) {
+private fun DrawScope.ribbon(course: Course, person: Int, place: Float, brush: Brush, road: Color, width: Float, alpha: Float) {
     val path = course.pathTo(person, place)
-    drawPath(path, road, style = Stroke(width + 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, brush, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, road, alpha, style = Stroke(width + 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, brush, alpha, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 private fun DrawScope.head(at: Offset, ribbon: RibbonColors, mark: TextLayoutResult, radius: Float, mine: Boolean, road: Color) {

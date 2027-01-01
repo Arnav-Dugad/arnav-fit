@@ -38,6 +38,7 @@ internal class FakeDao : DayDao {
 }
 
 internal class FakeHealth : DailySource {
+    override var isAvailable = true
     var allowed = true
     var failOn: LocalDate? = null
     val totals = mutableMapOf<LocalDate, Double>()
@@ -76,6 +77,12 @@ class DayRepositoryTest {
         days.refresh(Metric.Steps, now, zone)
         health.asked.clear()
         days.refresh(Metric.Steps, now + Duration.ofMinutes(10), zone)
+        assertEquals(listOf(today), health.asked)
+        health.asked.clear()
+        days.refresh(Metric.Steps, now + Duration.ofMinutes(20), zone, everything = true)
+        assertEquals(4, health.asked.size)
+        health.asked.clear()
+        days.refresh(Metric.Steps, now + Duration.ofMinutes(60), zone)
         // Today and the three days before it. The older ones were read after they became final.
         assertEquals(listOf(0L, 1L, 2L, 3L).map(today::minusDays), health.asked)
     }
@@ -107,6 +114,8 @@ class DayRepositoryTest {
         health.allowed = false
         health.asked.clear()
         assertEquals(Refresh.NotAllowed, days.refresh(Metric.Steps, now, zone))
+        health.isAvailable = false
+        assertEquals(Refresh.Missing, days.refresh(Metric.Steps, now, zone))
         assertTrue(health.asked.isEmpty())
         assertEquals(500.0, days.days(Metric.Steps, today).first().single().total, 0.0)
     }

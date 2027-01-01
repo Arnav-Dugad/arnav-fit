@@ -2,11 +2,16 @@
 <resources>
     <!-- The app's name lives here and nowhere else. -->
     <string name="app_name">Arnav Fit</string>
-    <string name="home_intro">This is the foundations build. Each test below answers one question before the real app is built on it.</string>
-    <string name="home_version">Version %1$s</string>
-    <string name="home_privacy">Privacy</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_you">You</string>
+    <string name="tests">Tests</string>
+    <string name="tests_hint">What is still being tried out</string>
+    <string name="tests_intro">Each one answers a question about your phone before a feature is built on it.</string>
+    <string name="version">Version %1$s</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_hint">What stays on this phone, and what does not</string>
     <string name="privacy_title">Your data</string>
-    <string name="privacy_steps">Steps are read from Health Connect only after you allow it. They are shown to you and are not stored or sent anywhere.</string>
+    <string name="privacy_steps">Steps, distance and floors are read from Health Connect only after you allow it. The app keeps a copy on this phone and sends it nowhere.</string>
     <string name="privacy_location">Location, steps and air pressure are measured only while you record. Recordings are saved on this phone and are not uploaded.</string>
     <string name="privacy_network">The app downloads map tiles from OpenFreeMap, and this build checks GitHub for updates. Neither receives your health data.</string>
     <string name="privacy_network_play">The app downloads map tiles from OpenFreeMap. It receives none of your health data.</string>

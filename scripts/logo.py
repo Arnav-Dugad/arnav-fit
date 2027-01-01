@@ -139,7 +139,9 @@ write("drawable/opening.xml",
 for folder, (start, end) in {"values": light, "values-night": dark}.items():
     write(f"{folder}/mark.xml", f'<?xml version="1.0" encoding="utf-8"?>\n{NOTE}<resources>\n    <color name="mark_start">{start}</color>\n'
                                 f'    <color name="mark_end">{end}</color>\n</resources>\n')
-write("values/opening.xml", f'<?xml version="1.0" encoding="utf-8"?>\n{NOTE}<resources>\n    <integer name="opening_ms">{HAND_OVER + TAIL}</integer>\n</resources>\n')
+write("values/opening.xml", f'<?xml version="1.0" encoding="utf-8"?>\n{NOTE}<resources>\n    <integer name="opening_ms">{HAND_OVER + TAIL}</integer>\n'
+                          f'    <!-- Where the line sits in the opening, for the hand-over to the track. -->\n    <item name="opening_scale" type="dimen" format="float">{size:.4f}</item>\n'
+                          f'    <item name="opening_x" type="dimen" format="float">{dx:.3f}</item>\n    <item name="opening_y" type="dimen" format="float">{dy:.3f}</item>\n</resources>\n')
 print(f"scale {size:.3f}, opening {HAND_OVER + TAIL} ms, {len(outline(placed))} characters, dark {dark}, light {light}")
 
 if len(sys.argv) > 1:

@@ -63,7 +63,7 @@ private fun RankRow(standing: Standing, rank: Int, modifier: Modifier) {
         Alignment.CenterVertically,
     ) {
         RollingNumber("${rank + 1}", Modifier.width(24.dp), style = RankStyle, color = if (standing.mine) colors.onSurface else colors.onSurfaceVariant)
-        Avatar(standing.racer.name, standing.racer.ribbon, size = 36.dp)
+        Avatar(standing.racer.name, standing.racer.ribbon, size = 36.dp, mark = standing.racer.mark)
         Text(
             standing.racer.name, Modifier.weight(1f), colors.onSurface,
             style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,

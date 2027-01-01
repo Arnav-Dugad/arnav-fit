@@ -23,6 +23,8 @@ data class Choices(
     val goals: Map<Metric, Double> = emptyMap(),
     val restDays: Set<DayOfWeek> = emptySet(),
     val daysOff: Set<LocalDate> = emptySet(),
+    /** Every metric, in the order of the cards on Today. */
+    val order: List<Metric> = Metric.entries,
 )
 
 @Singleton
@@ -35,6 +37,7 @@ class Settings @Inject constructor(private val store: DataStore<Preferences>) {
             goals = Metric.entries.mapNotNull { metric -> saved[goal(metric)]?.let { metric to it } }.toMap(),
             restDays = saved[REST].orEmpty().mapNotNull { name -> DayOfWeek.entries.firstOrNull { it.name == name } }.toSet(),
             daysOff = saved[OFF].orEmpty().mapNotNull { it.toLongOrNull()?.let(LocalDate::ofEpochDay) }.toSet(),
+            order = saved[ORDER].orEmpty().split(",").mapNotNull(Metric::of).let { known -> (known + Metric.entries).distinct() },
         )
     }
 
@@ -57,6 +60,8 @@ class Settings @Inject constructor(private val store: DataStore<Preferences>) {
         it[OFF] = it[OFF].orEmpty().let { days -> if (off) days + day else days - day }
     }
 
+    suspend fun order(metrics: List<Metric>) = put { it[ORDER] = metrics.joinToString(",", transform = Metric::id) }
+
     private suspend fun put(change: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         store.edit(change)
     }
@@ -66,6 +71,7 @@ class Settings @Inject constructor(private val store: DataStore<Preferences>) {
         val RIBBON = stringPreferencesKey("ribbon")
         val MILES = booleanPreferencesKey("miles")
         val REST = stringSetPreferencesKey("rest_days")
+        val ORDER = stringPreferencesKey("order")
         val OFF = stringSetPreferencesKey("days_off")
         fun goal(metric: Metric) = doublePreferencesKey("goal_${metric.id}")
     }

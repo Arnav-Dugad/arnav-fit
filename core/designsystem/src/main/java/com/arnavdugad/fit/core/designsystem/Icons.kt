@@ -23,6 +23,8 @@ object FitIcons {
 
     val Back = icon("Back", "M14.5 5.5 L8 12 L14.5 18.5", mirror = true, open = true).line
     val Forward = icon("Forward", "M9.5 5.5 L16 12 L9.5 18.5", mirror = true, open = true).line
+    val Earlier = icon("Earlier", "M14.5 5.5 L8 12 L14.5 18.5", mirror = true, open = true)
+    val Later = icon("Later", "M9.5 5.5 L16 12 L9.5 18.5", mirror = true, open = true)
     val Today = icon("Today", "M5 19 H14.5 A3.5 3.5 0 0 0 14.5 12 H9.5 A3.5 3.5 0 0 1 9.5 5 H19", open = true)
     val Map = icon("Map", "M9 4.5 L3.5 7 V19.5 L9 17 L15 19.5 L20.5 17 V4.5 L15 7 Z M9 4.5 V17 M15 7 V19.5")
     val Go = icon("Go", "M8 5 L18.5 12 L8 19 Z")

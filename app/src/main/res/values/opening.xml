@@ -2,4 +2,8 @@
 <!-- Made by scripts/logo.py from the line in Logo.kt. Do not edit by hand. -->
 <resources>
     <integer name="opening_ms">588</integer>
+    <!-- Where the line sits in the opening, for the hand-over to the track. -->
+    <item name="opening_scale" type="dimen" format="float">0.7517</item>
+    <item name="opening_x" type="dimen" format="float">13.998</item>
+    <item name="opening_y" type="dimen" format="float">8.162</item>
 </resources>

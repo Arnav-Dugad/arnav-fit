@@ -12,15 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,15 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.arnavdugad.fit.core.designsystem.LocalDark
 import com.arnavdugad.fit.core.designsystem.LocalReduceMotion
-import com.arnavdugad.fit.core.designsystem.LocalRibbon
 import com.arnavdugad.fit.core.designsystem.Logo
 import com.arnavdugad.fit.core.designsystem.MainButton
 import com.arnavdugad.fit.core.designsystem.NumberStyle
@@ -47,6 +40,7 @@ import com.arnavdugad.fit.core.designsystem.Quiet
 import com.arnavdugad.fit.core.designsystem.Ribbon
 import com.arnavdugad.fit.core.designsystem.RibbonColors
 import com.arnavdugad.fit.core.designsystem.RibbonKind
+import com.arnavdugad.fit.core.designsystem.RibbonPicker
 import com.arnavdugad.fit.core.designsystem.Segments
 import com.arnavdugad.fit.core.designsystem.SoftButton
 import com.arnavdugad.fit.core.designsystem.SolidCard
@@ -64,7 +58,7 @@ fun LookPage(look: Look, onLook: (Look) -> Unit, stage: Stage) {
         MarkCard()
         MainButton("Play the opening", { stage.launching = true })
         Heading("Your Ribbon")
-        Ribbons(look.ribbon) { onLook(look.copy(ribbon = it)) }
+        RibbonPicker(look.ribbon, { onLook(look.copy(ribbon = it)) })
         SolidCard {
             ToggleRow("Wider colours", look.wide, { onLook(look.copy(wide = it)) }, hint = "Stronger Ribbons on screens that can show them")
             ToggleRow("Very long names", look.longNames, { onLook(look.copy(longNames = it)) }, hint = "To see whether lists hold together")
@@ -120,37 +114,6 @@ private fun MarkCard() {
 @Composable
 private fun AppIcon(ground: Color, colors: RibbonColors, size: Dp) {
     Box(Modifier.size(size).clip(Squircle(size * 0.32f)).background(ground), Alignment.Center) { Logo(ground, Modifier.size(size * 0.98f), colors) }
-}
-
-@Composable
-private fun Ribbons(picked: RibbonKind, onPick: (RibbonKind) -> Unit) {
-    val dark = LocalDark.current
-    val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        RibbonKind.entries.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                row.forEach { kind ->
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .clip(Squircle(22.dp))
-                            .background(if (kind == picked) colors.surfaceContainerHigh else colors.surfaceContainer)
-                            .selectable(kind == picked, role = Role.RadioButton) { onPick(kind) }
-                            .padding(12.dp),
-                        Arrangement.spacedBy(4.dp),
-                    ) {
-                        CompositionLocalProvider(LocalRibbon provides kind.colors(dark)) {
-                            Ribbon({ 1f }, Modifier.fillMaxWidth().height(40.dp), waves = 1f)
-                        }
-                        Text(
-                            kind.name, Modifier.fillMaxWidth(), if (kind == picked) colors.onSurface else colors.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

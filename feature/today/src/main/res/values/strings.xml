@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today">Today</string>
+    <string name="today_at">At %1$s</string>
+    <string name="you">You</string>
+    <string name="rival_yesterday">Yesterday</string>
+    <!-- %1$s is a day of the week. -->
+    <string name="rival_last_week">Last %1$s</string>
+    <string name="rival_usual">Usual day</string>
+    <string name="rival_best">Best day</string>
+    <!-- These stand in the middle of a sentence: "412 steps to pass yesterday". -->
+    <string name="text_yesterday">yesterday</string>
+    <string name="text_last_week">last %1$s</string>
+    <string name="text_usual">your usual day</string>
+    <string name="text_best">your best day</string>
+    <!-- %1$s is a number with its unit, %2$s one of the four above. -->
+    <string name="catch_behind">%1$s to pass %2$s</string>
+    <plurals name="catch_walk">
+        <item quantity="one">About %1$d minute of walking</item>
+        <item quantity="other">About %1$d minutes of walking</item>
+    </plurals>
+    <string name="catch_leading">You are in front</string>
+    <string name="catch_lead">%1$s ahead of %2$s</string>
+    <string name="catch_alone">Your first day on the track</string>
+    <string name="catch_alone_hint">Tomorrow you race against it.</string>
+    <string name="track_summary">You are number %1$d of %2$d. The others are your own earlier days.</string>
+    <string name="track_alone">You are alone on the track today.</string>
+    <string name="card_left">%1$s to go</string>
+    <string name="card_reached">Reached</string>
+    <!-- Two short facts in one line: "1,200 to go · 5 days in a row". -->
+    <string name="card_two">%1$s · %2$s</string>
+    <plurals name="streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="trend_same">Same as the week before</string>
+    <string name="trend_more">%1$d%% more than the week before</string>
+    <string name="trend_less">%1$d%% less than the week before</string>
+    <string name="today_why">Allow access to your steps, and the race starts. They stay on this phone.</string>
+    <string name="today_allow">Allow</string>
+    <string name="today_missing">This phone has no Health Connect, which counts your steps. Install its updates in Android’s settings, then open the app again.</string>
+    <string name="today_empty">No steps yet. Carry your phone, and the track fills up.</string>
+    <string name="today_look_again">Look again</string>
+    <string name="today_failed_empty">Health Connect did not answer.</string>
+    <string name="today_failed">Health Connect did not answer. These numbers may be old.</string>
+    <string name="today_retry">Try again</string>
+    <string name="today_lost_access">Your steps can no longer be read.</string>
+    <string name="detail_day">Day</string>
+    <string name="detail_week">Week</string>
+    <string name="detail_month">Month</string>
+    <string name="detail_year">Year</string>
+    <string name="detail_mean">On an average day</string>
+    <string name="detail_so_far">So far today</string>
+    <string name="detail_that_day">That day</string>
+    <string name="detail_none">Nothing recorded</string>
+    <string name="detail_earlier">Earlier</string>
+    <string name="detail_later">Later</string>
+    <string name="detail_today">Today</string>
+    <string name="detail_yesterday">Yesterday</string>
+    <string name="detail_this_week">This week</string>
+    <!-- Two dates or times with a dash: "4 – 10 Jan", "14:00 – 15:00". -->
+    <string name="detail_range">%1$s – %2$s</string>
+    <string name="detail_total">Total</string>
+    <string name="detail_best">Best day</string>
+    <!-- A day and its value: "5 Jan, 9,120". -->
+    <string name="detail_best_value">%1$s, %2$s</string>
+    <string name="detail_change_week">Against the week before</string>
+    <string name="detail_change_month">Against the month before</string>
+    <string name="detail_change_year">Against the year before</string>
+    <string name="detail_change_day">Against a week earlier</string>
+    <!-- %1$s is a percentage. -->
+    <string name="detail_more">%1$s more</string>
+    <string name="detail_less">%1$s less</string>
+    <string name="detail_same">The same</string>
+    <!-- Spoken for a chart: "Steps, this week". -->
+    <string name="detail_chart">%1$s, %2$s</string>
+    <!-- Spoken for one point: "Monday 4 January: 6,500 steps". -->
+    <string name="detail_point">%1$s: %2$s</string>
+    <string name="goal">Daily goal</string>
+    <string name="goal_suggested">A little more than your usual day</string>
+    <string name="goal_chosen">Chosen by you</string>
+    <string name="goal_change">Change</string>
+    <string name="goal_less">Less</string>
+    <string name="goal_more">More</string>
+    <string name="goal_why">Pick one you can reach on most days. Reaching it keeps your streak.</string>
+    <string name="goal_done">Done</string>
+    <string name="welcome_title">Race the person you were yesterday</string>
+    <string name="welcome_text">Every step moves your Ribbon along the track. Pick yours.</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_steps">Your steps move it</string>
+    <string name="welcome_steps_text">Health Connect on this phone counts your steps, distance and floors. What the app reads stays here. No account, no upload.</string>
+    <string name="welcome_allow">Allow steps</string>
+    <string name="welcome_later">Not now</string>
+    <string name="welcome_missing">This phone has no Health Connect, which counts your steps. You can look around without it.</string>
+    <string name="welcome_start">Start</string>
+</resources>

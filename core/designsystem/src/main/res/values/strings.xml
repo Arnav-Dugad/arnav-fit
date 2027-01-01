@@ -3,4 +3,34 @@
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
+    <string name="metric_steps">Steps</string>
+    <string name="metric_distance">Distance</string>
+    <string name="metric_floors">Floors</string>
+    <string name="unit_km">km</string>
+    <string name="unit_miles">mi</string>
+    <plurals name="unit_steps">
+        <item quantity="one">step</item>
+        <item quantity="other">steps</item>
+    </plurals>
+    <plurals name="unit_floors">
+        <item quantity="one">floor</item>
+        <item quantity="other">floors</item>
+    </plurals>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <!-- In the order of RibbonKind. -->
+    <string-array name="ribbons">
+        <item>Mint</item>
+        <item>Lime</item>
+        <item>Sun</item>
+        <item>Ember</item>
+        <item>Coral</item>
+        <item>Rose</item>
+        <item>Orchid</item>
+        <item>Violet</item>
+        <item>Cobalt</item>
+        <item>Sky</item>
+        <item>Lagoon</item>
+        <item>Pearl</item>
+    </string-array>
 </resources>

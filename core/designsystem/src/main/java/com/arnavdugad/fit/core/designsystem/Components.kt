@@ -1,5 +1,7 @@
 package com.arnavdugad.fit.core.designsystem
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.ScrollState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,18 +60,28 @@ fun StatusVeil(modifier: Modifier = Modifier) {
     )
 }
 
+/** Room for the floating bar under the last thing on a page. */
+val BarSpace = 116.dp
+
 /** A scrolling page that stays readable on wide screens. */
 @Composable
-fun Page(title: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Page(
+    title: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    scroll: ScrollState = rememberScrollState(),
+    below: Dp = 32.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), Alignment.TopCenter) {
             Column(
                 Modifier
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+                    .padding(start = 20.dp, end = 20.dp, bottom = below),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (onBack != null) BackButton(onBack)

@@ -67,7 +67,10 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.health)
     implementation(projects.core.location)
+    implementation(projects.core.model)
     implementation(projects.feature.lab)
+    implementation(projects.feature.today)
+    implementation(projects.feature.you)
     "githubImplementation"(projects.feature.update)
 
     implementation(libs.androidx.activity.compose)
@@ -75,6 +78,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.haze)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.splashscreen)
     implementation(libs.serialization.json)
