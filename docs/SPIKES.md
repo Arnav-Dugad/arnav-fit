@@ -19,6 +19,8 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 - In a shrunk release-type build that cost nearly disappears: 60 fps, 0.3% late, p50 / p95 / p99 of 17.5 / 18.1 / 18.5 ms with blur on. That is promising, but at 120 Hz a frame has 8.3 ms, so the phone decides.
 - In tint mode the map draws on its own surface, so those numbers cover the panel only, not the map.
 
+- First S23+ run, with blur: 59.9 fps, no late frames, p50 / p95 / p99 of 9.0 / 10.8 / 13.3 ms. **The screen was at 60 Hz, so this does not answer the question.** The app now asks for the fastest mode and reports the real screen speed. Frame times near 9 ms suggest 120 Hz (8.3 ms a frame) may be tight.
+
 **Decision:** pass on the phone is at least 115 fps and under 1% late. If blur fails, use the tinted panel over the map and keep blur elsewhere. The switch is one argument, `sampleable`, in `RouteMap`.
 
 ## 2. Steps from Health Connect
@@ -29,6 +31,8 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 - Android returned a source for this phone, which confirms the new lookup works. First read: 176 ms.
 - The app never filters the total, so phone and watch are merged by Health Connect.
 
+- First S23+ run: 46 ms to read, two sources, and the phone's own count was higher than the total. Health Connect's documentation says it keeps only the highest-ranked source where they overlap, which could explain it. The app now shows each source alone so this can be checked.
+
 **Still to measure on the S23+:** total compared with Samsung Health, with and without a watch.
 
 ## 3. Worker: check a Firebase token, send a push
@@ -38,7 +42,10 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 - From the app, in a shrunk build on the emulator: signed in to Firebase, registered the phone with Google, and our server saved it. Deleting the account removed the row. This used a test account without a name.
 - The signed release build opens Google's own sign-in screen. Finishing it needs a Google account, so it is for the phone.
 - Firebase is retiring registration tokens, so phones are addressed by installation ID (`fid`) from the start.
-- **Not proven yet:** a real push. It needs the Firebase service account key (`SETUP.md`, step 3).
+- Google sign-in and phone registration work on the S23+.
+- **Real pushes arrive.** On the emulator, 0.7 and 0.9 s from tap to arrival with the app open. They also arrive with the app's process not running.
+- Found while testing: turning on Firebase Messaging's automatic setup blocks, and crashes the app if called on the main thread in a new process. Fixed in 0.0.4.
+- **Still to do on the S23+:** receive a push.
 
 ## 4. Recording with the screen off
 
@@ -53,6 +60,7 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 | Longest gap | 5.8 s, during the kill | |
 | Seconds covered | 89.6%, limited by the simulator's pace | |
 
+- First S23+ run: 102 s and no points at all, with the screen on. The cause is not confirmed. The app never checked that location was on, and ignored a refusal from Google's location service. It now asks for what is missing and says why when nothing arrives.
 - Android restarted the service and allowed it to use location again without the app being opened. Samsung may behave differently. If it refuses, the app shows a notification to carry on with one tap.
 - There is no wake lock. If the phone shows gaps with the screen off, adding one is the first thing to try.
 

@@ -2,6 +2,13 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.0.4
+
+- Fixed a crash when you reopened the sign-in screen later.
+- Recording checks that location is on, and says why if no points arrive.
+- The glass test asks for the fastest screen speed and tells you if the phone held it back.
+- The steps test shows what each source counted.
+
 ## 0.0.3
 
 - New test: sign in with Google and register this phone for messages.

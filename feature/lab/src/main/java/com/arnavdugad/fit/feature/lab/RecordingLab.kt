@@ -7,7 +7,9 @@ import android.content.Intent
 import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,6 +32,8 @@ import com.arnavdugad.fit.core.designsystem.SolidCard
 import com.arnavdugad.fit.core.location.Recorder
 import com.arnavdugad.fit.core.location.RecordingSummary
 import com.arnavdugad.fit.core.model.RecordingStats
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -40,9 +45,21 @@ fun RecordingLab(recorder: Recorder, onBack: () -> Unit) {
     var denied by remember { mutableStateOf(false) }
     val canResume by produceState(false, running, latest?.finished) { value = recorder.canResume() }
     val stats by produceState<RecordingStats?>(null, latest) { value = recorder.stats() }
+    val scope = rememberCoroutineScope()
+    var locationOff by remember { mutableStateOf(false) }
+    val turnOn = rememberLauncherForActivityResult(StartIntentSenderForResult()) {
+        // The sheet also offers better accuracy. Saying no to that is fine; saying no to location is not.
+        locationOff = !recorder.isLocationOn
+        if (!locationOff) recorder.start()
+    }
     val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) {
         denied = it[ACCESS_FINE_LOCATION] != true
-        if (!denied) recorder.start()
+        if (!denied) {
+            scope.launch {
+                val sheet = recorder.missingSettings()
+                if (sheet == null) recorder.start() else turnOn.launch(IntentSenderRequest.Builder(sheet).build())
+            }
+        }
     }
     LaunchedEffect(running) { if (running) denied = false }
     Page(stringResource(R.string.lab_recording), onBack = onBack) {
@@ -58,14 +75,36 @@ fun RecordingLab(recorder: Recorder, onBack: () -> Unit) {
                 { ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, POST_NOTIFICATIONS)) },
             )
         }
+        if (locationOff && !running) Quiet(stringResource(R.string.rec_location_off))
+        if (running && latest?.fixes == 0) Waiting(recorder)
         val summary = latest
         val measured = stats
-        if (summary != null && measured != null) Result(summary, measured)
+        if (summary != null && measured != null) Result(summary, measured, recorder)
     }
 }
 
+/** Says why no points are arriving, instead of leaving a silent zero. */
 @Composable
-private fun Result(summary: RecordingSummary, stats: RecordingStats) {
+private fun Waiting(recorder: Recorder) {
+    val refusal by recorder.refusal.collectAsStateWithLifecycle()
+    val on by produceState(true) {
+        while (true) {
+            value = recorder.isLocationOn
+            delay(1_000)
+        }
+    }
+    val code = refusal
+    Quiet(
+        when {
+            !on -> stringResource(R.string.rec_location_off)
+            code != null -> stringResource(R.string.rec_refused, code)
+            else -> stringResource(R.string.rec_searching)
+        },
+    )
+}
+
+@Composable
+private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: Recorder) {
     val number = NumberFormat.getIntegerInstance()
     SolidCard {
         Fact(stringResource(R.string.rec_time), DateUtils.formatElapsedTime(stats.durationMs / 1000))
@@ -83,9 +122,11 @@ private fun Result(summary: RecordingSummary, stats: RecordingStats) {
         CopyResult(
             String.format(
                 Locale.ROOT,
-                "recording seconds=%d fixes=%d coverage=%.1f%% longestGap=%.1fs gapsOver3s=%d accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%%",
+                "recording seconds=%d fixes=%d coverage=%.1f%% longestGap=%.1fs gapsOver3s=%d " +
+                    "accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%% location=%s request=%s",
                 stats.durationMs / 1000, stats.fixCount, stats.coverage * 100, stats.longestGapMs / 1000.0, stats.gapsOver3s,
                 stats.medianAccuracyM, stats.screenOffMs / 1000, summary.restarts, summary.batteryUsedPercent ?: 0,
+                if (recorder.isLocationOn) "on" else "off", recorder.refusal.value ?: "ok",
             ),
         )
     }

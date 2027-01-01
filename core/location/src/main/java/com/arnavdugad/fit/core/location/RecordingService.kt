@@ -20,11 +20,11 @@ import androidx.core.app.ServiceCompat
 import com.arnavdugad.fit.core.database.FixEntity
 import com.arnavdugad.fit.core.database.RecordingDao
 import com.arnavdugad.fit.core.database.RecordingEntity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -129,12 +129,11 @@ class RecordingService : Service() {
     @SuppressLint("MissingPermission") // Checked on the line above the request.
     private fun listen() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return finish()
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, FIX_INTERVAL_MS)
-            .setMinUpdateIntervalMillis(FIX_INTERVAL_MS)
-            .setMaxUpdateDelayMillis(0)
-            .setWaitForAccurateLocation(false)
-            .build()
-        location.requestLocationUpdates(request, onFixes, thread.looper)
+        recorder.refused.value = null
+        location.requestLocationUpdates(locationRequest(), onFixes, thread.looper).addOnFailureListener {
+            Log.w(TAG, "No locations will arrive", it)
+            recorder.refused.value = (it as? ApiException)?.statusCode ?: CommonStatusCodes.ERROR
+        }
     }
 
     private fun finish() {
@@ -193,6 +192,5 @@ class RecordingService : Service() {
         private const val CHANNEL = "recording"
         private const val NOTIFICATION = 1
         private const val INTERRUPTED = 2
-        private const val FIX_INTERVAL_MS = 1_000L
     }
 }

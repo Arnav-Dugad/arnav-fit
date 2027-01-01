@@ -110,10 +110,10 @@ private fun Loaded(steps: StepsToday, onRefresh: () -> Unit) {
         Quiet(stringResource(R.string.steps_today))
     }
     SolidCard {
-        Fact(stringResource(R.string.steps_phone), steps.fromThisPhone?.let(number::format) ?: stringResource(R.string.steps_unknown))
-        Fact(stringResource(R.string.steps_sources), number.format(steps.sources))
+        steps.parts.forEach { Fact(it.app ?: stringResource(R.string.steps_phone), number.format(it.steps)) }
         Fact(stringResource(R.string.steps_read), stringResource(R.string.steps_ms, steps.readMs))
     }
+    if (steps.parts.size > 1) Quiet(stringResource(R.string.steps_overlap))
     MainButton(stringResource(R.string.steps_refresh), onRefresh)
-    CopyResult("steps total=${steps.total} phone=${steps.fromThisPhone} sources=${steps.sources} read=${steps.readMs}ms")
+    CopyResult("steps total=${steps.total} ${steps.parts.joinToString(" ") { "${it.app ?: "phone"}=${it.steps}" }} read=${steps.readMs}ms")
 }

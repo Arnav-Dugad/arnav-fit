@@ -12,9 +12,10 @@ Updated 1 January 2027.
 - [x] Signing key, GitHub secrets, Firebase project, Worker and database
 - [x] v0.0.1 and v0.0.2 published. 0.0.1 updated itself to 0.0.2 from GitHub on the emulator
 - [x] Sign-in, phone registration and account deletion, tested against the live server on the emulator
-- [ ] **Owner:** back up the signing key, register the app with Google, add the server's Firebase key (`docs/SETUP.md`, steps 1 to 3)
-- [ ] **Owner:** run the four experiments on the S23+ and send the results
-- [ ] A real push, once the server has its Firebase key
+- [ ] **Owner:** back up the signing key, register the app with Google (`docs/SETUP.md`, steps 1 and 2)
+- [ ] **Owner:** repeat the four experiments on the S23+ with 0.0.4. The first results were not usable (`docs/SPIKES.md`)
+- [x] Google sign-in on the S23+, and real pushes on the emulator
+- [ ] A push received on the S23+
 - [ ] Adjust the architecture to the phone results, then close Phase 0
 
 ## Next: Phase 1, design system and motion lab

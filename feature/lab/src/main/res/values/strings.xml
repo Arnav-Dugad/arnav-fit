@@ -18,6 +18,7 @@
     <string name="glass_intro">The map moves by itself while every frame is timed.</string>
     <string name="glass_result">%1$.0f fps · %2$.1f%% late</string>
     <string name="glass_detail">p50 %1$.1f · p95 %2$.1f · p99 %3$.1f ms, %4$.1f ms allowed</string>
+    <string name="glass_slow_screen">The screen ran at %1$d Hz, so this isn’t a 120 Hz test. Set Motion smoothness to Adaptive, turn off power saving and run it again.</string>
     <string name="glass_tint_note">In this mode the map draws on its own surface, so these times cover the panel and controls only.</string>
 
     <string name="steps_why">See today’s steps and check they aren’t counted twice. They stay on your phone.</string>
@@ -27,11 +28,10 @@
     <string name="steps_missing">Health Connect isn’t available on this phone.</string>
     <string name="steps_error">Health Connect didn’t answer. Try again in a moment.</string>
     <string name="steps_today">steps today</string>
-    <string name="steps_phone">Counted by this phone</string>
-    <string name="steps_sources">Sources</string>
+    <string name="steps_phone">This phone</string>
+    <string name="steps_overlap">Sources can count the same walk. Where they overlap, Health Connect keeps the one ranked highest in its settings.</string>
     <string name="steps_read">Time to read</string>
     <string name="steps_ms">%1$d ms</string>
-    <string name="steps_unknown">Not reported</string>
     <string name="steps_refresh">Read again</string>
 
     <string name="push_why">Sign in with Google, then send yourself a message through our server.</string>
@@ -60,6 +60,9 @@
     <string name="rec_resume">Carry on recording</string>
     <string name="rec_stop">Stop</string>
     <string name="rec_denied">Recording needs precise location while you use the app.</string>
+    <string name="rec_location_off">Location is turned off on this phone, so nothing can be recorded. Turn it on and try again.</string>
+    <string name="rec_searching">Looking for your position. This can take a minute, and longer indoors.</string>
+    <string name="rec_refused">Google’s location service said no (code %1$d). Stop, then try again.</string>
     <string name="rec_settings">Open app settings</string>
     <string name="rec_time">Time</string>
     <string name="rec_fixes">Points saved</string>

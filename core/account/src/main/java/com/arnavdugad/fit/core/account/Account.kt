@@ -27,12 +27,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -82,7 +84,7 @@ class Account @Inject constructor(@ApplicationContext private val context: Conte
     suspend fun connectPhone() = one.withLock {
         firebase {
             createPushChannel(context)
-            FirebaseMessaging.getInstance().isAutoInitEnabled = true
+            setAutoInit(true)
             FirebaseMessaging.getInstance().register().await()
             saveDevice(FirebaseInstallations.getInstance().id.await())
         }
@@ -111,6 +113,9 @@ class Account @Inject constructor(@ApplicationContext private val context: Conte
         mutableLastPush.value = SystemClock.elapsedRealtime()
     }
 
+    /** Looks like a plain setter, but it waits for Google and crashes the app on the main thread. */
+    private suspend fun setAutoInit(on: Boolean) = withContext(Dispatchers.IO) { FirebaseMessaging.getInstance().isAutoInitEnabled = on }
+
     private suspend fun saveDevice(id: String) {
         if (savedDevice == id) return
         server.saveDevice(id)
@@ -119,12 +124,11 @@ class Account @Inject constructor(@ApplicationContext private val context: Conte
 
     private suspend fun forgetPhone() {
         savedDevice = null
-        val messaging = FirebaseMessaging.getInstance()
-        messaging.isAutoInitEnabled = false
+        setAutoInit(false)
         auth.signOut()
         mutablePerson.value = null
         try {
-            messaging.unregister().await()
+            FirebaseMessaging.getInstance().unregister().await()
         } catch (_: FirebaseException) {
             // Offline. Our server drops the phone when it is next refused.
         } catch (_: IOException) {
@@ -169,7 +173,8 @@ class Account @Inject constructor(@ApplicationContext private val context: Conte
         throw AccountException(AccountError.Offline, e)
     }
 
-    private fun FirebaseUser.asPerson() = Person(displayName, email)
+    /** After a restart Firebase returns empty text where there was nothing. */
+    private fun FirebaseUser.asPerson() = Person(displayName?.ifBlank { null }, email?.ifBlank { null })
 }
 
 private const val TIMEOUT_MS = 15_000L

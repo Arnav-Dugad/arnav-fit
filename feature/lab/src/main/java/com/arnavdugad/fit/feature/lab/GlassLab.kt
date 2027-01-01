@@ -3,6 +3,7 @@ package com.arnavdugad.fit.feature.lab
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.view.FrameMetrics
 import android.view.Window
 import androidx.activity.compose.LocalActivity
@@ -27,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +66,7 @@ import org.maplibre.compose.camera.CubicBezier
 import org.maplibre.compose.map.MapState
 import org.maplibre.spatialk.geojson.Position
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 // A public landmark with dense streets, water and parks: a demanding map, and nobody's home.
@@ -78,7 +81,20 @@ private val LegAnimation = CameraAnimation.Ease {
     easing = CubicBezier.Linear
 }
 
-private data class GlassResult(val stats: FrameStats, val fps: Double)
+/** Below this the screen was held at 60 Hz, so the run says nothing about 120. */
+private const val FAST_HZ = 90
+
+private data class GlassResult(val stats: FrameStats, val fps: Double, val screenHz: Int, val topHz: Int, val powerSaving: Boolean)
+
+/** Android keeps the screen at 60 Hz while nobody touches it, unless an app asks for more. */
+@Composable
+private fun FastestScreen(activity: Activity?) = DisposableEffect(activity) {
+    val window = activity?.window
+    val modes = activity?.display?.let { screen -> screen.supportedModes.filter { it.physicalWidth == screen.mode.physicalWidth } }
+    val fastest = modes?.maxByOrNull { it.refreshRate }
+    window?.attributes = window.attributes.apply { preferredDisplayModeId = fastest?.modeId ?: 0 }
+    onDispose { window?.attributes = window.attributes.apply { preferredDisplayModeId = 0 } }
+}
 
 @Composable
 fun GlassLab(onBack: () -> Unit) {
@@ -87,6 +103,7 @@ fun GlassLab(onBack: () -> Unit) {
     var measuring by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val activity = LocalActivity.current
+    FastestScreen(activity)
     val haze = rememberHazeState()
     val ribbon = LocalRibbon.current
     val map = rememberRouteMapState(Centre, Route, listOf(ribbon.start, ribbon.end), isSystemInDarkTheme())
@@ -145,7 +162,8 @@ private fun GlassResultText(result: GlassResult?, blur: Boolean) {
         Text(stringResource(R.string.glass_intro), color = color, style = MaterialTheme.typography.bodyLarge)
         return
     }
-    val (stats, fps) = result
+    val stats = result.stats
+    val fps = result.fps
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             stringResource(R.string.glass_result, fps, stats.missedShare * 100),
@@ -153,12 +171,14 @@ private fun GlassResultText(result: GlassResult?, blur: Boolean) {
             style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         )
         Quiet(stringResource(R.string.glass_detail, stats.p50Ms, stats.p95Ms, stats.p99Ms, stats.deadlineMs))
+        if (result.screenHz < FAST_HZ) Quiet(stringResource(R.string.glass_slow_screen, result.screenHz))
         if (!blur) Quiet(stringResource(R.string.glass_tint_note))
         CopyResult(
             String.format(
                 Locale.ROOT,
-                "glass mode=%s fps=%.1f frames=%d late=%.2f%% p50=%.2f p95=%.2f p99=%.2f deadline=%.2f",
+                "glass mode=%s fps=%.1f frames=%d late=%.2f%% p50=%.2f p95=%.2f p99=%.2f deadline=%.2f screen=%d/%dHz saver=%s",
                 if (blur) "blur" else "tint", fps, stats.frames, stats.missedShare * 100, stats.p50Ms, stats.p95Ms, stats.p99Ms, stats.deadlineMs,
+                result.screenHz, result.topHz, if (result.powerSaving) "on" else "off",
             ),
         )
     }
@@ -191,6 +211,8 @@ private suspend fun measure(activity: Activity, map: MapState): GlassResult? {
         durations += frame.getMetric(FrameMetrics.TOTAL_DURATION)
         deadlines += frame.getMetric(FrameMetrics.DEADLINE)
     }
+    val screen = activity.display
+    var screenHz = 0f
     val started = System.nanoTime()
     activity.window.addOnFrameMetricsAvailableListener(listener, Handler(Looper.getMainLooper()))
     try {
@@ -200,10 +222,16 @@ private suspend fun measure(activity: Activity, map: MapState): GlassResult? {
                 CameraUpdate(Position(to.longitude, to.latitude), bearing = leg * 24.0),
                 LegAnimation,
             )
+            screenHz = maxOf(screenHz, screen.refreshRate)
         }
     } finally {
         activity.window.removeOnFrameMetricsAvailableListener(listener)
     }
     val seconds = (System.nanoTime() - started) / 1e9
-    return frameStats(durations.toLongArray(), deadlines.toLongArray())?.let { GlassResult(it, it.frames / seconds) }
+    return frameStats(durations.toLongArray(), deadlines.toLongArray())?.let {
+        GlassResult(
+            it, it.frames / seconds, screenHz.roundToInt(), screen.supportedModes.maxOf { mode -> mode.refreshRate }.roundToInt(),
+            activity.getSystemService(PowerManager::class.java).isPowerSaveMode,
+        )
+    }
 }
