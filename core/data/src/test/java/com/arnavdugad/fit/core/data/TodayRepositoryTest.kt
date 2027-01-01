@@ -4,6 +4,7 @@ import com.arnavdugad.fit.core.model.Chase
 import com.arnavdugad.fit.core.model.Goal
 import com.arnavdugad.fit.core.model.Metric
 import com.arnavdugad.fit.core.model.PastSelf
+import com.arnavdugad.fit.core.model.Span
 import com.arnavdugad.fit.core.model.Streak
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -13,8 +14,10 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -55,6 +58,16 @@ class TodayRepositoryTest {
         val chosen = today.today(Clock.fixed(noon, zone)).first()
         assertEquals(Goal(6_000.0, chosen = true), chosen.goal)
         assertEquals(29, chosen.streak.days)
+    }
+
+    @Test
+    fun `a chart reads what is stored`() = runTest {
+        for (ago in 0L..29L) health.totals[date.minusDays(ago)] = 6_000.0
+        days.refresh(Metric.Steps, noon, zone)
+        val week = today.detail(Metric.Steps, Span.Week, date, DayOfWeek.MONDAY, Clock.fixed(noon, zone)).first()
+        assertEquals(2, week.bars.count { it.value != null }) // Monday and today, a Tuesday.
+        assertEquals(6_000.0, week.mean!!, 0.1)
+        assertTrue(week.hasEarlier)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

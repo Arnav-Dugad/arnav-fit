@@ -1,7 +1,10 @@
 package com.arnavdugad.fit.core.data
 
+import com.arnavdugad.fit.core.model.Detail
 import com.arnavdugad.fit.core.model.Metric
+import com.arnavdugad.fit.core.model.Span
 import com.arnavdugad.fit.core.model.Today
+import com.arnavdugad.fit.core.model.detail
 import com.arnavdugad.fit.core.model.today
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -10,7 +13,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import java.time.Clock
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
@@ -26,6 +32,13 @@ class TodayRepository @Inject constructor(private val days: DayRepository, priva
             today(now.toLocalDate(), now.hour * 60 + now.minute, known, choices.goals, choices.restDays, choices.daysOff)
         }
     }
+
+    /** The numbers behind one chart. All stored days are read, to know if there is anything earlier to go back to. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun detail(metric: Metric, span: Span, date: LocalDate, weekStart: DayOfWeek, clock: Clock = Clock.systemDefaultZone()): Flow<Detail> =
+        minutes(clock).flatMapLatest { now ->
+            days.days(metric, LocalDate.EPOCH).map { detail(span, date, now.toLocalDate(), now.hour * 60 + now.minute, weekStart, it) }
+        }
 
     private fun minutes(clock: Clock): Flow<ZonedDateTime> = flow {
         while (true) {
