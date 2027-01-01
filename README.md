@@ -4,9 +4,24 @@ Every healthy thing you do becomes a race with your friends.
 
 **Status: foundations (Phase 0).** The current build tests the riskiest parts on a real phone before the app is designed. See [PROGRESS.md](PROGRESS.md).
 
-## Install
+## Download
 
-Releases appear at **[Releases](https://github.com/Arnav-Dugad/arnav-fit/releases)**. Needs Android 16 or newer. After the first install the app updates itself.
+### [Download for Android](https://github.com/Arnav-Dugad/arnav-fit/releases/latest/download/arnav-fit.apk)
+
+Always the newest version. Needs Android 16 or newer. On a computer, scan this with your phone:
+
+<img src="docs/images/download-qr.svg" width="180" alt="QR code for the download link">
+
+1. Open the downloaded file. Android asks you to allow installs from your browser: turn that on and go back.
+2. Tap **Install**.
+3. That's the last time you need this page. The app finds its own updates.
+
+To have updates install by themselves, open the app, tap the version number and choose **Automatic**.
+
+<p>
+<img src="docs/images/home.webp" width="230" alt="Home screen with three tests">
+<img src="docs/images/map.webp" width="230" alt="Blurred panel over a live map">
+</p>
 
 ## Updates
 

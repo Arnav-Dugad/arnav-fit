@@ -22,7 +22,8 @@ if (notes.length === 0) throw new Error(`CHANGELOG.md has no list for ${version}
 
 const apk = readFileSync(apkPath);
 const sha256 = createHash("sha256").update(apk).digest("hex");
-const name = `arnav-fit-${version}.apk`;
+// The same name every time, so releases/latest/download/arnav-fit.apk always works.
+const name = "arnav-fit.apk";
 const url = flag === "--url" ? customUrl : `https://github.com/Arnav-Dugad/arnav-fit/releases/download/v${version}/${name}`;
 
 const manifest = {
