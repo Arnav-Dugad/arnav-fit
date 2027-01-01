@@ -18,40 +18,46 @@ data class Fix(
 /** What a recording proves about reliability. Holds no coordinates, so it is safe to share. */
 data class RecordingStats(
     val durationMs: Long,
+    /** Waiting for the first fix. Apart from the gaps, because a cold GPS says nothing about reliability. */
+    val warmUpMs: Long,
     val fixCount: Int,
     val expectedFixes: Int,
     val longestGapMs: Long,
+    /** The longest gap that began or ended with the screen off. */
+    val longestGapScreenOffMs: Long,
     val gapsOver3s: Int,
     val medianAccuracyM: Float,
     val rawDistanceM: Double,
     val screenOffMs: Long,
 ) {
-    /** Share of the one-per-second fixes that arrived, 0..1. */
+    /** Share of the one-per-second fixes that arrived after the first one, 0..1. */
     val coverage: Float get() = if (expectedFixes == 0) 0f else (fixCount.toFloat() / expectedFixes).coerceAtMost(1f)
 }
 
 private const val FIX_INTERVAL_MS = 1_000L
 private const val GAP_MS = 3_000L
 
+private class Gap(val ms: Long, val screenOff: Boolean)
+
 /**
- * Measures a recording from [startMs] to [endMs]. The silence before the first fix and after the
- * last one counts as a gap too: a recorder that dies early must not look perfect.
+ * Measures a recording from [startMs] to [endMs]. The silence after the last fix counts as a gap:
+ * a recorder that dies early must not look perfect. With no fix at all, everything is a gap.
  */
 fun recordingStats(startMs: Long, endMs: Long, fixes: List<Fix>): RecordingStats {
     require(endMs >= startMs) { "A recording cannot end before it starts" }
     val sorted = fixes.sortedBy(Fix::elapsedMs)
-    val marks = buildList {
-        add(startMs)
-        sorted.forEach { add(it.elapsedMs.coerceIn(startMs, endMs)) }
-        add(endMs)
-    }
-    val gaps = marks.zipWithNext { a, b -> b - a }
+    fun at(fix: Fix) = fix.elapsedMs.coerceIn(startMs, endMs)
+    val first = sorted.firstOrNull()?.let(::at)
+    val end = if (sorted.isEmpty()) endMs - startMs else endMs - at(sorted.last())
+    val gaps = sorted.zipWithNext { a, b -> Gap(at(b) - at(a), a.screenOff || b.screenOff) } + Gap(end, sorted.lastOrNull()?.screenOff == true)
     return RecordingStats(
         durationMs = endMs - startMs,
+        warmUpMs = (first ?: endMs) - startMs,
         fixCount = sorted.size,
-        expectedFixes = ((endMs - startMs) / FIX_INTERVAL_MS).toInt(),
-        longestGapMs = gaps.max(),
-        gapsOver3s = gaps.count { it > GAP_MS },
+        expectedFixes = ((endMs - (first ?: startMs)) / FIX_INTERVAL_MS).toInt() + 1,
+        longestGapMs = gaps.maxOf { it.ms },
+        longestGapScreenOffMs = gaps.filter { it.screenOff }.maxOfOrNull { it.ms } ?: 0,
+        gapsOver3s = gaps.count { it.ms > GAP_MS },
         medianAccuracyM = sorted.map(Fix::accuracyM).sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] },
         rawDistanceM = sorted.zipWithNext(::distanceM).sum(),
         // Measured from saved points, so a killed app cannot lose it.

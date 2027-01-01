@@ -2,6 +2,11 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.0.5
+
+- Recording no longer counts the wait for the first point as a gap.
+- Copied step results list each hour, to show where two sources disagree.
+
 ## 0.0.4
 
 - Fixed a crash when you reopened the sign-in screen later.

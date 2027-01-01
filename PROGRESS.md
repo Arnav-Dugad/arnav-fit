@@ -13,9 +13,10 @@ Updated 1 January 2027.
 - [x] v0.0.1 and v0.0.2 published. 0.0.1 updated itself to 0.0.2 from GitHub on the emulator
 - [x] Sign-in, phone registration and account deletion, tested against the live server on the emulator
 - [ ] **Owner:** back up the signing key, register the app with Google (`docs/SETUP.md`, steps 1 and 2)
-- [ ] **Owner:** repeat the four experiments on the S23+ with 0.0.4. The first results were not usable (`docs/SPIKES.md`)
+- [ ] **Owner:** on the S23+ with 0.0.5, a 30-minute walk recording and one more steps result
 - [x] Google sign-in on the S23+, and real pushes on the emulator
-- [ ] A push received on the S23+
+- [x] A push received on the S23+
+- [x] Real blur over the map at 120 Hz on the S23+: passed
 - [ ] Adjust the architecture to the phone results, then close Phase 0
 
 ## Next: Phase 1, design system and motion lab

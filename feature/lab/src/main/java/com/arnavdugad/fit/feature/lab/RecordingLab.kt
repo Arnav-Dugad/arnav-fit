@@ -108,9 +108,11 @@ private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: R
     val number = NumberFormat.getIntegerInstance()
     SolidCard {
         Fact(stringResource(R.string.rec_time), DateUtils.formatElapsedTime(stats.durationMs / 1000))
+        Fact(stringResource(R.string.rec_warm_up), stringResource(R.string.rec_seconds, stats.warmUpMs / 1000.0))
         Fact(stringResource(R.string.rec_fixes), number.format(stats.fixCount))
         Fact(stringResource(R.string.rec_coverage), stringResource(R.string.rec_percent, stats.coverage * 100))
         Fact(stringResource(R.string.rec_gap), stringResource(R.string.rec_seconds, stats.longestGapMs / 1000.0))
+        Fact(stringResource(R.string.rec_gap_off), stringResource(R.string.rec_seconds, stats.longestGapScreenOffMs / 1000.0))
         Fact(stringResource(R.string.rec_gaps), number.format(stats.gapsOver3s))
         Fact(stringResource(R.string.rec_accuracy), stringResource(R.string.rec_metres, stats.medianAccuracyM))
         Fact(stringResource(R.string.rec_distance), stringResource(R.string.rec_metres, stats.rawDistanceM))
@@ -122,9 +124,10 @@ private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: R
         CopyResult(
             String.format(
                 Locale.ROOT,
-                "recording seconds=%d fixes=%d coverage=%.1f%% longestGap=%.1fs gapsOver3s=%d " +
+                "recording seconds=%d warmUp=%.1fs fixes=%d coverage=%.1f%% longestGap=%.1fs screenOffGap=%.1fs gapsOver3s=%d " +
                     "accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%% location=%s request=%s",
-                stats.durationMs / 1000, stats.fixCount, stats.coverage * 100, stats.longestGapMs / 1000.0, stats.gapsOver3s,
+                stats.durationMs / 1000, stats.warmUpMs / 1000.0, stats.fixCount, stats.coverage * 100, stats.longestGapMs / 1000.0,
+                stats.longestGapScreenOffMs / 1000.0, stats.gapsOver3s,
                 stats.medianAccuracyM, stats.screenOffMs / 1000, summary.restarts, summary.batteryUsedPercent ?: 0,
                 if (recorder.isLocationOn) "on" else "off", recorder.refusal.value ?: "ok",
             ),

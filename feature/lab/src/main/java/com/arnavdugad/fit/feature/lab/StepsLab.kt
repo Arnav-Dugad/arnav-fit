@@ -115,5 +115,13 @@ private fun Loaded(steps: StepsToday, onRefresh: () -> Unit) {
     }
     if (steps.parts.size > 1) Quiet(stringResource(R.string.steps_overlap))
     MainButton(stringResource(R.string.steps_refresh), onRefresh)
-    CopyResult("steps total=${steps.total} ${steps.parts.joinToString(" ") { "${it.app ?: "phone"}=${it.steps}" }} read=${steps.readMs}ms")
+    CopyResult(
+        buildString {
+            append("steps total=${steps.total} read=${steps.readMs}ms")
+            steps.parts.forEach { part ->
+                append("\n${part.app ?: "phone"}=${part.steps} by hour: ")
+                append(part.byHour.entries.joinToString(" ") { (hour, count) -> "$hour:$count" })
+            }
+        },
+    )
 }

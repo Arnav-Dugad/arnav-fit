@@ -65,9 +65,11 @@
     <string name="rec_refused">Google’s location service said no (code %1$d). Stop, then try again.</string>
     <string name="rec_settings">Open app settings</string>
     <string name="rec_time">Time</string>
+    <string name="rec_warm_up">First point after</string>
     <string name="rec_fixes">Points saved</string>
     <string name="rec_coverage">Seconds covered</string>
     <string name="rec_gap">Longest gap</string>
+    <string name="rec_gap_off">Longest gap, screen off</string>
     <string name="rec_gaps">Gaps over 3 s</string>
     <string name="rec_accuracy">Typical accuracy</string>
     <string name="rec_distance">Raw distance</string>

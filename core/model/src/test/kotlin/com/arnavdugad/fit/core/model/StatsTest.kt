@@ -25,6 +25,22 @@ class StatsTest {
     }
 
     @Test
+    fun `waiting for the first fix is not a gap`() {
+        val stats = recordingStats(0, 60_000, (20L..60L).map { fix(it * 1_000) })
+        assertEquals(20_000, stats.warmUpMs)
+        assertEquals(1_000, stats.longestGapMs)
+        assertEquals(1f, stats.coverage)
+    }
+
+    @Test
+    fun `gaps with the screen off are told apart`() {
+        val fixes = listOf(fix(1_000), fix(9_000), fix(10_000).copy(screenOff = true), fix(14_000).copy(screenOff = true), fix(15_000))
+        val stats = recordingStats(0, 15_000, fixes)
+        assertEquals(8_000, stats.longestGapMs)
+        assertEquals(4_000, stats.longestGapScreenOffMs)
+    }
+
+    @Test
     fun `no fixes at all is one long gap`() {
         val stats = recordingStats(0, 30_000, emptyList())
         assertEquals(30_000, stats.longestGapMs)

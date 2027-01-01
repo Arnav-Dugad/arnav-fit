@@ -10,9 +10,9 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 | | Emulator, blur | Emulator, tint | S23+, blur | S23+, tint |
 |---|---|---|---|---|
-| Frames per second | 60 | 60 | to measure | to measure |
-| Late frames | 0.5% | 0.3% | | |
-| p50 / p95 / p99 | 17.8 / 24.4 / 28.6 ms | 18.0 / 18.6 / 18.7 ms | | |
+| Frames per second | 60 | 60 | **119.5** | 109.7 |
+| Late frames | 0.5% | 0.3% | 0.08% of a 25 ms deadline | 3.7% of an 8.3 ms deadline |
+| p50 / p95 / p99 | 17.8 / 24.4 / 28.6 ms | 18.0 / 18.6 / 18.7 ms | 8.7 / 9.7 / 11.1 ms | 5.3 / 8.7 / 9.8 ms |
 
 - **It works.** MapLibre Compose 0.22 can draw through a TextureView (`AndroidRenderMode.Texture`), and Haze 2.3 blurs that correctly. With a SurfaceView there is nothing to sample, as the brief suspected.
 - In the debug build, blur makes the slowest frames slower: p99 is 10 ms higher.
@@ -21,7 +21,10 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 - First S23+ run, with blur: 59.9 fps, no late frames, p50 / p95 / p99 of 9.0 / 10.8 / 13.3 ms. **The screen was at 60 Hz, so this does not answer the question.** The app now asks for the fastest mode and reports the real screen speed. Frame times near 9 ms suggest 120 Hz (8.3 ms a frame) may be tight.
 
-**Decision:** pass on the phone is at least 115 fps and under 1% late. If blur fails, use the tinted panel over the map and keep blur elsewhere. The switch is one argument, `sampleable`, in `RouteMap`.
+- Second S23+ run at a confirmed 120 Hz: **blur passes**, with 1,197 frames in 10 s. Android gave the two modes different deadlines, so compare the frame rates, not the late frames.
+- Not measured: long use. A hot phone may slow down, so check again on the real map screen in Phase 3.
+
+**Result: real blur over the map is in.** The pass mark was at least 115 fps and under 1% late. If a later phone cannot keep up, the switch to the tinted panel is one argument, `sampleable`, in `RouteMap`.
 
 ## 2. Steps from Health Connect
 
@@ -32,6 +35,8 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 - The app never filters the total, so phone and watch are merged by Health Connect.
 
 - First S23+ run: 46 ms to read, two sources, and the phone's own count was higher than the total. Health Connect's documentation says it keeps only the highest-ranked source where they overlap, which could explain it. The app now shows each source alone so this can be checked.
+
+- Second S23+ run: the total equals Samsung Health's count alone. Between the two runs both counters rose by the same amount, so the difference came from earlier in the day. Copied results now list each hour.
 
 **Still to measure on the S23+:** total compared with Samsung Health, with and without a watch.
 
@@ -45,7 +50,7 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 - Google sign-in and phone registration work on the S23+.
 - **Real pushes arrive.** On the emulator, 0.7 and 0.9 s from tap to arrival with the app open. They also arrive with the app's process not running.
 - Found while testing: turning on Firebase Messaging's automatic setup blocks, and crashes the app if called on the main thread in a new process. Fixed in 0.0.4.
-- **Still to do on the S23+:** receive a push.
+- **On the S23+:** a push arrived 1.4 s after the tap. This question is answered.
 
 ## 4. Recording with the screen off
 
@@ -61,6 +66,7 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 | Seconds covered | 89.6%, limited by the simulator's pace | |
 
 - First S23+ run: 102 s and no points at all, with the screen on. The cause is not confirmed. The app never checked that location was on, and ignored a refusal from Google's location service. It now asks for what is missing and says why when nothing arrives.
+- Second S23+ run: 40 s, 25 points, 19 m accuracy, 30 s with the screen off. Points do arrive with the screen off, but this is too short to judge. The wait for the first point is now measured apart from the gaps.
 - Android restarted the service and allowed it to use location again without the app being opened. Samsung may behave differently. If it refuses, the app shows a notification to carry on with one tap.
 - There is no wake lock. If the phone shows gaps with the screen off, adding one is the first thing to try.
 
