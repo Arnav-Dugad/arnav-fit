@@ -2,6 +2,7 @@ package com.arnavdugad.fit.feature.lab
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.Manifest.permission.ACTIVITY_RECOGNITION
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.content.Intent
 import android.provider.Settings
@@ -24,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arnavdugad.fit.core.data.Recorded
+import com.arnavdugad.fit.core.data.RouteRepository
 import com.arnavdugad.fit.core.designsystem.Fact
 import com.arnavdugad.fit.core.designsystem.MainButton
 import com.arnavdugad.fit.core.designsystem.Page
@@ -38,7 +41,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 @Composable
-fun RecordingLab(recorder: Recorder, onBack: () -> Unit) {
+fun RecordingLab(recorder: Recorder, routes: RouteRepository, onBack: () -> Unit) {
     val context = LocalContext.current
     val running by recorder.isRunning.collectAsStateWithLifecycle()
     val latest by recorder.latest.collectAsStateWithLifecycle(null)
@@ -72,14 +75,18 @@ fun RecordingLab(recorder: Recorder, onBack: () -> Unit) {
             running -> MainButton(stringResource(R.string.rec_stop), recorder::stop)
             else -> MainButton(
                 stringResource(if (canResume) R.string.rec_resume else R.string.rec_start),
-                { ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, POST_NOTIFICATIONS)) },
+                { ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACTIVITY_RECOGNITION, POST_NOTIFICATIONS)) },
             )
         }
         if (locationOff && !running) Quiet(stringResource(R.string.rec_location_off))
         if (running && latest?.fixes == 0) Waiting(recorder)
         val summary = latest
         val measured = stats
-        if (summary != null && measured != null) Result(summary, measured, recorder)
+        if (summary != null && measured != null) {
+            val route by produceState<Recorded?>(null, summary.id, summary.finished) { value = if (summary.finished) routes.recorded(summary.id) else null }
+            if (running) Live(routes)
+            Result(summary, measured, route, recorder)
+        }
     }
 }
 
@@ -104,7 +111,13 @@ private fun Waiting(recorder: Recorder) {
 }
 
 @Composable
-private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: Recorder) {
+private fun Live(routes: RouteRepository) {
+    val live by remember { routes.live() }.collectAsStateWithLifecycle(null)
+    live?.let { SolidCard { Fact(stringResource(R.string.rec_live), stringResource(R.string.rec_metres, it.now.distanceM)) } }
+}
+
+@Composable
+private fun Result(summary: RecordingSummary, stats: RecordingStats, measured: Recorded?, recorder: Recorder) {
     val number = NumberFormat.getIntegerInstance()
     SolidCard {
         Fact(stringResource(R.string.rec_time), DateUtils.formatElapsedTime(stats.durationMs / 1000))
@@ -117,20 +130,28 @@ private fun Result(summary: RecordingSummary, stats: RecordingStats, recorder: R
         Fact(stringResource(R.string.rec_accuracy), stringResource(R.string.rec_metres, stats.medianAccuracyM))
         recorder.satellites()?.let { Fact(stringResource(R.string.rec_satellites), number.format(it)) }
         Fact(stringResource(R.string.rec_distance), stringResource(R.string.rec_metres, stats.rawDistanceM))
+        measured?.let {
+            Fact(stringResource(R.string.rec_measured), stringResource(R.string.rec_metres, it.route.distanceM))
+            Fact(stringResource(R.string.rec_climb), stringResource(R.string.rec_metres, it.climb.upM))
+            it.steps?.let { steps -> Fact(stringResource(R.string.rec_steps), number.format(steps)) }
+        }
         Fact(stringResource(R.string.rec_screen_off), DateUtils.formatElapsedTime(stats.screenOffMs / 1000))
         Fact(stringResource(R.string.rec_restarts), number.format(summary.restarts))
         summary.batteryUsedPercent?.let { Fact(stringResource(R.string.rec_battery), stringResource(R.string.rec_percent_whole, it)) }
     }
-    if (summary.finished) {
+    if (summary.finished && measured != null) {
         CopyResult(
             String.format(
                 Locale.ROOT,
                 "recording seconds=%d warmUp=%.1fs fixes=%d coverage=%.1f%% longestGap=%.1fs screenOffGap=%.1fs gapsOver3s=%d " +
-                    "accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%% satellites=%s location=%s request=%s",
+                    "accuracy=%.0fm screenOff=%ds restarts=%d battery=%d%% satellites=%s location=%s request=%s " +
+                    "raw=%.0fm measured=%.0fm moving=%ds climb=%.0fm barometer=%s steps=%s",
                 stats.durationMs / 1000, stats.warmUpMs / 1000.0, stats.fixCount, stats.coverage * 100, stats.longestGapMs / 1000.0,
                 stats.longestGapScreenOffMs / 1000.0, stats.gapsOver3s,
                 stats.medianAccuracyM, stats.screenOffMs / 1000, summary.restarts, summary.batteryUsedPercent ?: 0, recorder.satellites() ?: "none",
                 if (recorder.isLocationOn) "on" else "off", recorder.refusal.value ?: "ok",
+                stats.rawDistanceM, measured.route.distanceM, measured.route.movingMs / 1000, measured.climb.upM,
+                if (measured.barometer) "yes" else "no", measured.steps ?: "none",
             ),
         )
     }

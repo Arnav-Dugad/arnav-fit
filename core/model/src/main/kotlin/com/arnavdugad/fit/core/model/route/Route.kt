@@ -44,6 +44,9 @@ data class Route(val points: List<RoutePoint>, val rejected: Int) {
 internal const val WORST_ACCURACY_M = 60f
 internal const val GAP_MS = 10_000L
 
+/** Up to this accuracy, a place that does not change means standing still, whatever the measured speed says. */
+internal const val SHARP_M = 10f
+
 private const val WINDOW_MS = 7_500L
 private const val ACCURACY_SHARE = 0.6
 private const val MOST_ROOM_M = 6.0
@@ -121,17 +124,20 @@ private fun measure(
  * Smoothing a poor signal rounds off corners. Speed measured by the GPS does not know about
  * corners at all, so the worse the place, the more the speed counts.
  */
-internal fun withSpeed(from: Fix, to: Fix, line: Double): Double {
+internal fun withSpeed(from: Fix, to: Fix, line: Double, least: Double = 0.0): Double {
     val before = from.speedMps ?: return line
     val now = to.speedMps ?: return line
-    val share = ((maxOf(from.accuracyM, to.accuracyM) - GOOD_ACCURACY_M) / FADE_M).coerceIn(0.0, MOST_SPEED_SHARE)
+    val share = ((maxOf(from.accuracyM, to.accuracyM) - GOOD_ACCURACY_M) / FADE_M).coerceIn(least, MOST_SPEED_SHARE)
     val measured = (before + now) / 2.0 * (to.seconds - from.seconds)
+    // A sharp place that hardly moves is right, and a speed that says otherwise is left over from before the stop.
+    if (maxOf(from.accuracyM, to.accuracyM) <= SHARP_M && measured > 2 * line + (to.seconds - from.seconds)) return line
     return line * (1 - share) + measured * share
 }
 
 /**
  * Standing still means staying within a small circle for a while. A turnaround also ends where it
- * began, but it leaves the circle first. If the GPS measured speed, that has to agree.
+ * began, but it leaves the circle first. If the GPS measured speed, that has to agree, unless the
+ * place is sharp and truly does not change: some phones repeat the last speed after a stop.
  */
 private fun stops(fixes: List<Fix>, smooth: List<Estimate>, movement: Movement): BooleanArray {
     var from = 0
@@ -143,6 +149,7 @@ private fun stops(fixes: List<Fix>, smooth: List<Estimate>, movement: Movement):
         if (to - from < 2) return@BooleanArray false
         val room = maxOf(movement.still * WINDOW_MS / 1000, minOf(fixes[i].accuracyM * ACCURACY_SHARE, MOST_ROOM_M))
         val reach = (from..to).maxOf { hypot(smooth[it].x - smooth[i].x, smooth[it].y - smooth[i].y) }
+        if (fixes[i].accuracyM <= SHARP_M && reach < movement.still * WINDOW_MS / 1000) return@BooleanArray true
         val speeds = (from..to).mapNotNull { fixes[it].speedMps }.sorted()
         if (speeds.size > (to - from) / 2) speeds[speeds.size / 2] < movement.still && reach < room * SURE_STOP else reach < room
     }

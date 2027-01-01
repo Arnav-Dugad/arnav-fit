@@ -40,6 +40,7 @@ No screens before the owner approves the look. The owner asked for work to go on
 - [x] The race against your past self, goal, streak and trend, and one Today state that joins them (`TodayRepository`)
 - [x] Choices: goals, rest days, Ribbon, units
 - [x] The recording engine for Phase 3: raw points to a trusted route, splits, climb, privacy zones, GPX (`docs/RECORDING.md`). Simulated only, not proven outdoors
+- [x] Recordings also save steps and air pressure, and are measured by the engine, live and afterwards (`RouteRepository`). Checked on the emulator, killed halfway
 - [ ] Onboarding, Today, metric detail and widgets
 
 ## Known issues

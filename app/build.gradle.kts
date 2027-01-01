@@ -63,6 +63,7 @@ android {
 }
 dependencies {
     implementation(projects.core.account)
+    implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.core.health)
     implementation(projects.core.location)

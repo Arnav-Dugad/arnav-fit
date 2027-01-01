@@ -23,6 +23,8 @@ import androidx.core.app.ServiceCompat
 import com.arnavdugad.fit.core.database.FixEntity
 import com.arnavdugad.fit.core.database.RecordingDao
 import com.arnavdugad.fit.core.database.RecordingEntity
+import com.arnavdugad.fit.core.database.SampleEntity
+import com.arnavdugad.fit.core.model.route.Sport
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.location.LocationCallback
@@ -62,6 +64,13 @@ class RecordingService : Service() {
 
     /** False once recording ends, so a last point still on its way cannot take the lock again. */
     @Volatile private var listening = false
+
+    private val sensors by lazy {
+        Sensors(this) { kind, elapsedMs, value ->
+            val sample = SampleEntity(recordingId, kind, elapsedMs, value)
+            scope.launch { dao.add(sample) }
+        }
+    }
 
     private val onSatellites = object : GnssStatus.Callback() {
         override fun onSatelliteStatusChanged(status: GnssStatus) {
@@ -113,7 +122,8 @@ class RecordingService : Service() {
             return START_NOT_STICKY
         }
         recorder.running.value = true
-        scope.launch { order.withLock { begin() } }
+        val sport = Sport.of(intent?.getStringExtra(SPORT))
+        scope.launch { order.withLock { begin(sport) } }
         return START_STICKY
     }
 
@@ -131,7 +141,7 @@ class RecordingService : Service() {
         false
     }
 
-    private suspend fun begin() {
+    private suspend fun begin(sport: Sport) {
         if (recordingId != 0L) return
         val open = dao.open()
         recordingId = if (open != null && open.bootCount == recorder.bootCount()) {
@@ -147,6 +157,7 @@ class RecordingService : Service() {
                     startedElapsedMs = SystemClock.elapsedRealtime(),
                     bootCount = recorder.bootCount(),
                     startBatteryPercent = recorder.battery(),
+                    sport = sport.id,
                 ),
             )
         }
@@ -160,6 +171,7 @@ class RecordingService : Service() {
         listening = true
         stayAwake()
         getSystemService(LocationManager::class.java).registerGnssStatusCallback(onSatellites, Handler(thread.looper))
+        sensors.start(Handler(thread.looper))
         location.requestLocationUpdates(locationRequest(), onFixes, thread.looper).addOnFailureListener {
             Log.w(TAG, "No locations will arrive", it)
             recorder.refused.value = (it as? ApiException)?.statusCode ?: CommonStatusCodes.ERROR
@@ -178,6 +190,7 @@ class RecordingService : Service() {
     private fun quiet() {
         listening = false
         location.removeLocationUpdates(onFixes)
+        sensors.stop()
         getSystemService(LocationManager::class.java).unregisterGnssStatusCallback(onSatellites)
         if (awake.isHeld) awake.release()
     }
@@ -225,6 +238,7 @@ class RecordingService : Service() {
 
     internal companion object {
         const val STOP = "com.arnavdugad.fit.STOP_RECORDING"
+        const val SPORT = "sport"
         private const val TAG = "Recording"
         private const val AWAKE_MS = 10 * 60_000L
         private const val AWAKE_RENEW_MS = 60_000L

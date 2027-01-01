@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.arnavdugad.fit.core.account.Account
+import com.arnavdugad.fit.core.data.RouteRepository
 import com.arnavdugad.fit.core.designsystem.FitIcons
 import com.arnavdugad.fit.core.designsystem.Page
 import com.arnavdugad.fit.core.designsystem.Quiet
@@ -48,6 +49,7 @@ import com.arnavdugad.fit.feature.lab.R as LabR
 fun FitNavigation(
     steps: StepsReader,
     recorder: Recorder,
+    routes: RouteRepository,
     account: Account,
     updates: Updates,
     showPrivacy: Boolean,
@@ -70,7 +72,7 @@ fun FitNavigation(
             entry<Home> { HomeScreen(updates, account.isAvailable, open) }
             entry<Glass> { GlassLab(back) }
             entry<Steps> { StepsLab(steps, back) }
-            entry<Recording> { RecordingLab(recorder, back) }
+            entry<Recording> { RecordingLab(recorder, routes, back) }
             entry<Push> { PushLab(account, back) }
             entry<Update> { updates.Screen(back) }
             entry<Privacy> { PrivacyScreen(updates.isSupported, account.isAvailable, back) }

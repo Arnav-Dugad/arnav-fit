@@ -18,7 +18,8 @@ private const val BRIDGED_SHARE = 0.05
 /** Above this a change counts as climbing. Below it, it may be noise. A barometer is far steadier than GPS. */
 private const val GPS_NOISE_M = 6.0
 private const val BAROMETER_NOISE_M = 1.5
-private const val CALM_MS = 15_000L
+private const val GPS_CALM_MS = 15_000L
+private const val BAROMETER_CALM_MS = 5_000L
 
 fun splits(route: Route, everyM: Double = 1_000.0, barometer: Boolean = false): List<Split> {
     require(everyM > 0) { "A split needs a length" }
@@ -68,7 +69,7 @@ fun climb(points: List<RoutePoint>, barometer: Boolean = false): Climb {
     val known = points.filter { it.altitudeM != null }
     if (known.size < 2) return Climb(0.0, 0.0)
     val noise = if (barometer) BAROMETER_NOISE_M else GPS_NOISE_M
-    val calm = calm(known)
+    val calm = calm(known, if (barometer) BAROMETER_CALM_MS else GPS_CALM_MS)
     var up = 0.0
     var down = 0.0
     var turn = calm.first() // The last top or valley.
@@ -98,13 +99,13 @@ fun climb(points: List<RoutePoint>, barometer: Boolean = false): Climb {
 }
 
 /** The mean altitude over a few seconds around each point. */
-private fun calm(points: List<RoutePoint>): List<Double> {
+private fun calm(points: List<RoutePoint>, ms: Long): List<Double> {
     var from = 0
     var to = 0
     var sum = 0.0
     return points.map { point ->
-        while (to < points.size && points[to].elapsedMs <= point.elapsedMs + CALM_MS) sum += points[to++].altitudeM!!
-        while (points[from].elapsedMs < point.elapsedMs - CALM_MS) sum -= points[from++].altitudeM!!
+        while (to < points.size && points[to].elapsedMs <= point.elapsedMs + ms) sum += points[to++].altitudeM!!
+        while (points[from].elapsedMs < point.elapsedMs - ms) sum -= points[from++].altitudeM!!
         sum / (to - from)
     }
 }

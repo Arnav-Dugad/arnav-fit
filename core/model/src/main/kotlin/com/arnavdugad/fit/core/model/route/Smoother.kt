@@ -30,15 +30,19 @@ internal class Estimate(
 )
 
 /**
- * A Kalman filter that expects steady movement. [push] is how hard the person may change speed:
- * too low cuts corners, too high follows the noise.
+ * A Kalman filter that expects steady movement. [push] is how hard the person may at least change
+ * speed: too low cuts corners, too high follows the noise. Faster people brake and turn harder, so it
+ * grows with the speed. A walker who runs for the bus is then followed like a runner.
  */
 internal class Smoother(private val push: Double) {
+    private fun push(from: Estimate) = (PUSH_FOR_SPEED * (from.vx * from.vx + from.vy * from.vy)).coerceIn(push, MOST_PUSH)
+
     fun start(seconds: Double, x: Double, y: Double, accuracyM: Double) =
         Estimate(seconds, x, 0.0, y, 0.0, variance(accuracyM), 0.0, START_SPEED_VARIANCE)
 
     fun predict(from: Estimate, seconds: Double): Estimate {
         val t = (seconds - from.seconds).coerceAtLeast(0.0)
+        val push = push(from)
         return Estimate(
             seconds, from.x + from.vx * t, from.vx, from.y + from.vy * t, from.vy,
             pp = from.pp + 2 * t * from.pv + t * t * from.vv + push * t * t * t / 3,
@@ -105,6 +109,8 @@ internal class Smoother(private val push: Double) {
 
     private companion object {
         const val START_SPEED_VARIANCE = 9.0
+        const val PUSH_FOR_SPEED = 0.055
+        const val MOST_PUSH = 1.5
 
         /** Android's accuracy is the radius that holds 68% of fixes. Along one axis that is 1.5 deviations. */
         fun variance(accuracyM: Double): Double = (accuracyM.coerceAtLeast(1.0) / 1.515).let { it * it }

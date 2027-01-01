@@ -106,6 +106,49 @@ class RouteTest {
         assertTrue((158..200).none { states[it].paused })
     }
 
+    /** Milliseconds and metres north, as an emulator delivered them: 89 m, half a minute still, then 72 m. */
+    private val uneven = listOf(
+        0 to 0.0, 1000 to 3.4, 2001 to 7.9, 3002 to 15.3, 4003 to 19.7, 5004 to 23.9,
+        6005 to 28.0, 7005 to 31.9, 8006 to 35.9, 9007 to 39.9, 10007 to 47.3, 11008 to 51.8,
+        12009 to 55.9, 13009 to 59.9, 14010 to 63.9, 15010 to 67.8, 16010 to 71.9, 17012 to 79.2,
+        18012 to 83.8, 19012 to 87.8, 20014 to 88.5, 21016 to 88.6, 29021 to 88.7, 30021 to 88.6,
+        31021 to 88.6, 32022 to 88.6, 33023 to 88.6, 34023 to 88.6, 35024 to 88.6, 36026 to 88.6,
+        37027 to 88.6, 39027 to 88.7, 40028 to 88.6, 42028 to 88.7, 43030 to 88.6, 45031 to 88.7,
+        47031 to 88.7, 48033 to 88.6, 49033 to 88.6, 50034 to 88.6, 52033 to 88.7, 53035 to 92.0,
+        54037 to 95.9, 55105 to 103.4, 56829 to 111.8, 58038 to 115.9, 59425 to 123.7, 61042 to 128.1,
+        62042 to 135.3, 63758 to 143.6, 65044 to 148.0, 66045 to 152.0, 67045 to 155.9, 68046 to 159.9,
+        69047 to 160.6, 70048 to 160.7,
+    )
+
+    @Test
+    fun `points that come early and a speed that is stuck`() {
+        val fixes = uneven.map { (ms, y) -> Fix(ms.toLong(), 48.0 + y / 111_195.08, 10.0, 5f, speedMps = 4f) }
+        val route = buildRoute(fixes, Movement.Walk)
+        val states = live(fixes, Movement.Walk)
+        println("uneven points: %.0f m, live %.0f m of 161 m".format(route.distanceM, states.last().distanceM))
+        assertEquals(160.7, route.distanceM, 8.0)
+        assertEquals(160.7, states.last().distanceM, 8.0)
+        assertTrue(states[fixes.indexOfFirst { it.elapsedMs > 35_000 }].paused)
+    }
+
+    @Test
+    fun `the live distance of a walk is true`() {
+        val path = { t: Double -> 1.4 * t to 30 * sin(t / 60) }
+        val truth = Simulator.length(900, path)
+        val off = seeds.map { (live(Simulator(it, 3.0, 0.5, 5f).fixes(900, path = path), Movement.Walk).last().distanceM / truth - 1) * 100 }
+        println("walk, live against truth     worst %+.2f%%, mean %+.2f%%".format(off.maxBy { abs(it) }, off.average()))
+        assertTrue(off.all { abs(it) < 3 })
+    }
+
+    @Test
+    fun `a walker who runs for the bus`() {
+        val path = { t: Double -> (if (t < 300) 1.4 * t else if (t < 360) 420 + 5.5 * (t - 300) else 750 + 1.4 * (t - 360)) to 0.0 }
+        assertTrue(worst("running for the bus", 1_086.0) { buildRoute(Simulator(it, 3.0, 0.5, 5f).fixes(600, path = path), Movement.Walk) } < 2.0)
+        val off = seeds.maxOf { abs(live(Simulator(it, 3.0, 0.5, 5f).fixes(600, path = path), Movement.Walk).last().distanceM / 1_086 - 1) * 100 }
+        println("running for the bus, live: %.2f%%".format(off))
+        assertTrue(off < 4)
+    }
+
     @Test
     fun `turning round is not a stop`() {
         val path = { t: Double -> (if (t < 300) 3 * t else 1_800 - 3 * t) to 0.0 }

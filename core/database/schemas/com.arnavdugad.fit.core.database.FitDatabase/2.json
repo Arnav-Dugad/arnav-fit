@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "d370bb82f94066093a91b0c40395e87f",
+    "identityHash": "6f9126e9b7ecad82aa9d355f78bccceb",
     "entities": [
       {
         "tableName": "recording",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startedAtMs` INTEGER NOT NULL, `startedElapsedMs` INTEGER NOT NULL, `bootCount` INTEGER NOT NULL, `startBatteryPercent` INTEGER NOT NULL, `endedElapsedMs` INTEGER, `endBatteryPercent` INTEGER, `restarts` INTEGER NOT NULL DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startedAtMs` INTEGER NOT NULL, `startedElapsedMs` INTEGER NOT NULL, `bootCount` INTEGER NOT NULL, `startBatteryPercent` INTEGER NOT NULL, `endedElapsedMs` INTEGER, `endBatteryPercent` INTEGER, `restarts` INTEGER NOT NULL DEFAULT 0, `sport` TEXT NOT NULL DEFAULT 'walk')",
         "fields": [
           {
             "fieldPath": "id",
@@ -54,6 +54,13 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
+          },
+          {
+            "fieldPath": "sport",
+            "columnName": "sport",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'walk'"
           }
         ],
         "primaryKey": {
@@ -142,6 +149,57 @@
         ]
       },
       {
+        "tableName": "sample",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`recordingId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `elapsedMs` INTEGER NOT NULL, `value` REAL NOT NULL, PRIMARY KEY(`recordingId`, `kind`, `elapsedMs`), FOREIGN KEY(`recordingId`) REFERENCES `recording`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "recordingId",
+            "columnName": "recordingId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "elapsedMs",
+            "columnName": "elapsedMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "recordingId",
+            "kind",
+            "elapsedMs"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "recording",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "recordingId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
         "tableName": "day",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`metric` TEXT NOT NULL, `date` INTEGER NOT NULL, `total` REAL NOT NULL, `reached` TEXT NOT NULL, `readAtMs` INTEGER NOT NULL, PRIMARY KEY(`metric`, `date`))",
         "fields": [
@@ -187,7 +245,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd370bb82f94066093a91b0c40395e87f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6f9126e9b7ecad82aa9d355f78bccceb')"
     ]
   }
 }

@@ -12,6 +12,7 @@ import com.arnavdugad.fit.core.database.RecordingEntity
 import com.arnavdugad.fit.core.model.Fix
 import com.arnavdugad.fit.core.model.RecordingStats
 import com.arnavdugad.fit.core.model.recordingStats
+import com.arnavdugad.fit.core.model.route.Sport
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.LocationRequest
@@ -93,9 +94,9 @@ class Recorder @Inject constructor(
         if (recording == null) flowOf(null) else dao.fixCount(recording.id).map { recording.summary(it) }
     }
 
-    /** Call only while the app is visible and location is allowed. Also resumes an open recording. */
-    fun start() {
-        context.startForegroundService(Intent(context, RecordingService::class.java))
+    /** Call only while the app is visible and location is allowed. Also resumes an open recording, which keeps its own [sport]. */
+    fun start(sport: Sport = Sport.Walk) {
+        context.startForegroundService(Intent(context, RecordingService::class.java).putExtra(RecordingService.SPORT, sport.id))
     }
 
     fun stop() {

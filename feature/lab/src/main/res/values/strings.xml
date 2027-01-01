@@ -74,6 +74,10 @@
     <string name="rec_accuracy">Typical accuracy</string>
     <string name="rec_satellites">Satellites used</string>
     <string name="rec_distance">Raw distance</string>
+    <string name="rec_measured">Measured distance</string>
+    <string name="rec_live">Distance while recording</string>
+    <string name="rec_climb">Climbed</string>
+    <string name="rec_steps">Steps</string>
     <string name="rec_screen_off">Screen off</string>
     <string name="rec_restarts">Came back after being stopped</string>
     <string name="rec_battery">Battery used</string>

@@ -34,6 +34,7 @@ data class RecordingEntity(
     val endBatteryPercent: Int? = null,
     /** How often the service came back after the system stopped it. */
     @ColumnInfo(defaultValue = "0") val restarts: Int = 0,
+    @ColumnInfo(defaultValue = "walk") val sport: String = "walk",
 )
 
 @Entity(
@@ -60,6 +61,26 @@ data class FixEntity(
     val screenOff: Boolean,
 )
 
+/** What a sensor said during a recording: the step count since boot, or the air pressure. */
+@Entity(
+    tableName = "sample",
+    primaryKeys = ["recordingId", "kind", "elapsedMs"],
+    foreignKeys = [
+        ForeignKey(
+            entity = RecordingEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recordingId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class SampleEntity(val recordingId: Long, val kind: String, val elapsedMs: Long, val value: Double) {
+    companion object {
+        const val STEPS = "steps"
+        const val PRESSURE = "pressure"
+    }
+}
+
 @Dao
 interface RecordingDao {
     @Insert
@@ -68,6 +89,12 @@ interface RecordingDao {
     /** The same fix can be delivered twice; the second copy is ignored. */
     @Insert(onConflict = androidx.room3.OnConflictStrategy.IGNORE)
     suspend fun add(fixes: List<FixEntity>)
+
+    @Insert(onConflict = androidx.room3.OnConflictStrategy.IGNORE)
+    suspend fun add(sample: SampleEntity)
+
+    @Query("SELECT * FROM sample WHERE recordingId = :id AND kind = :kind ORDER BY elapsedMs")
+    suspend fun samples(id: Long, kind: String): List<SampleEntity>
 
     @Query("UPDATE recording SET endedElapsedMs = :elapsedMs, endBatteryPercent = :battery WHERE id = :id")
     suspend fun finish(id: Long, elapsedMs: Long, battery: Int)
@@ -86,6 +113,12 @@ interface RecordingDao {
 
     @Query("SELECT * FROM fix WHERE recordingId = :id ORDER BY elapsedMs")
     suspend fun fixes(id: Long): List<FixEntity>
+
+    @Query("SELECT * FROM fix WHERE recordingId = :id AND elapsedMs > :elapsedMs ORDER BY elapsedMs")
+    suspend fun fixesAfter(id: Long, elapsedMs: Long): List<FixEntity>
+
+    @Query("SELECT * FROM recording WHERE id = :id")
+    suspend fun find(id: Long): RecordingEntity?
 
     @Query("SELECT COUNT(*) FROM fix WHERE recordingId = :id")
     fun fixCount(id: Long): Flow<Int>
@@ -125,7 +158,7 @@ interface DayDao {
 data class DayReadTime(val date: Long, val readAtMs: Long)
 
 @Database(
-    entities = [RecordingEntity::class, FixEntity::class, DayEntity::class],
+    entities = [RecordingEntity::class, FixEntity::class, SampleEntity::class, DayEntity::class],
     version = 2,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
