@@ -2,6 +2,10 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.0.2
+
+- Nothing new on screen. This release proves that updates from GitHub reach your phone.
+
 ## 0.0.1
 
 - The first build: updates arrive inside the app, checked and verified before they install.

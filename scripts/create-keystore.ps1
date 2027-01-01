@@ -53,15 +53,19 @@ New-Item -ItemType Directory -Force (Split-Path $GradleProperties) | Out-Null
 [System.IO.File]::AppendAllText($GradleProperties, "$lines`n")
 
 if (-not $SkipGitHub) {
-    $secrets = @{
-        KEYSTORE_BASE64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($keystore))
-        STORE_PASSWORD  = $password
-        KEY_ALIAS       = "arnavfit"
-        KEY_PASSWORD    = $password
-    }
-    foreach ($name in $secrets.Keys) {
-        $secrets[$name] | & gh secret set $name --repo $Repo
-        if ($LASTEXITCODE -ne 0) { throw "Could not store $name on GitHub. Is 'gh auth status' fine?" }
+    # A file, not a pipe: on a UTF-8 console, Windows PowerShell adds an invisible mark to piped text.
+    $envFile = Join-Path $Folder "github-secrets.tmp"
+    try {
+        [System.IO.File]::WriteAllText($envFile, (@(
+            "KEYSTORE_BASE64='$([Convert]::ToBase64String([System.IO.File]::ReadAllBytes($keystore)))'"
+            "STORE_PASSWORD='$password'"
+            "KEY_ALIAS='arnavfit'"
+            "KEY_PASSWORD='$password'"
+        ) -join "`n"))
+        & gh secret set --env-file $envFile --repo $Repo
+        if ($LASTEXITCODE -ne 0) { throw "Could not store the secrets on GitHub. Is 'gh auth status' fine?" }
+    } finally {
+        if (Test-Path $envFile) { Remove-Item $envFile }
     }
 }
 
