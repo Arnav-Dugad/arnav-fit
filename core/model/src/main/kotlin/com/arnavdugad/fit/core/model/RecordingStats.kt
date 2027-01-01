@@ -13,6 +13,9 @@ data class Fix(
     val longitude: Double,
     val accuracyM: Float,
     val screenOff: Boolean = false,
+    val altitudeM: Double? = null,
+    /** Speed as the GPS itself measured it, which is far better than positions divided by time. */
+    val speedMps: Float? = null,
 )
 
 /** What a recording proves about reliability. Holds no coordinates, so it is safe to share. */
@@ -65,14 +68,16 @@ fun recordingStats(startMs: Long, endMs: Long, fixes: List<Fix>): RecordingStats
     )
 }
 
-private const val EARTH_RADIUS_M = 6_371_008.8
+internal const val EARTH_RADIUS_M = 6_371_008.8
 
 /** Great-circle distance in metres. */
-fun distanceM(a: Fix, b: Fix): Double {
-    val lat1 = Math.toRadians(a.latitude)
-    val lat2 = Math.toRadians(b.latitude)
+fun distanceM(a: Fix, b: Fix): Double = distanceM(a.latitude, a.longitude, b.latitude, b.longitude)
+
+fun distanceM(fromLatitude: Double, fromLongitude: Double, toLatitude: Double, toLongitude: Double): Double {
+    val lat1 = Math.toRadians(fromLatitude)
+    val lat2 = Math.toRadians(toLatitude)
     val halfLat = (lat2 - lat1) / 2
-    val halfLon = Math.toRadians(b.longitude - a.longitude) / 2
+    val halfLon = Math.toRadians(toLongitude - fromLongitude) / 2
     val h = sin(halfLat).pow(2) + cos(lat1) * cos(lat2) * sin(halfLon).pow(2)
     return 2 * EARTH_RADIUS_M * asin(sqrt(h.coerceIn(0.0, 1.0)))
 }
