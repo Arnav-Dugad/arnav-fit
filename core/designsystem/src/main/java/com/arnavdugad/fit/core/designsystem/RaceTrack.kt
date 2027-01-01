@@ -1,15 +1,14 @@
 package com.arnavdugad.fit.core.designsystem
 
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -27,6 +26,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -47,6 +48,7 @@ private const val LANE_POINTS = 60
 
 /** Your Ribbon's width, as a part of a lane. */
 private const val MINE = 0.74f
+private const val THEIRS = 0.56f
 
 /**
  * A winding course with one lane per person. Each Ribbon reaches as far as its owner has got, and
@@ -75,6 +77,8 @@ fun RaceTrack(
     val measurer = rememberTextMeasurer(cacheSize = 16)
     val light = remember(dark) { RibbonLight(dark) }
     val course = remember(day) { Course(day) }
+    // New steps can arrive under a finger. The drag goes on, along the new course.
+    val live by rememberUpdatedState(course to day)
     val scrub by rememberUpdatedState(onScrub)
     val opening = LocalOpening.current
     val spot = remember { mutableStateOf(Offset.Zero) }
@@ -82,14 +86,14 @@ fun RaceTrack(
         modifier
             .then(if (opening == null) Modifier else Modifier.onGloballyPositioned { spot.value = it.positionInRoot() })
             .semantics { contentDescription = summary }
-            .pointerInput(day, me) {
+            .pointerInput(me) {
                 detectHorizontalDragGestures(
-                    onDragStart = { at -> scrub(course.timeAt(at, me, near = null)) },
+                    onDragStart = { at -> scrub(live.first.timeAt(at, me, near = null)) },
                     onDragEnd = { scrub(null) },
                     onDragCancel = { scrub(null) },
                 ) { change, _ ->
                     change.consume()
-                    scrub(course.timeAt(change.position, me, near = day.place(me, now())))
+                    scrub(live.first.timeAt(change.position, me, near = live.second.place(me, now())))
                 }
             }
             .drawWithCache {
@@ -100,30 +104,44 @@ fun RaceTrack(
                 val along = racers.map { racer -> Brush.verticalGradient(listOf(racer.ribbon.end, racer.ribbon.start)) }
                 // The lane as it will be, for the logo's line to lie down on.
                 opening?.lane = Lane(List(LANE_POINTS) { course.point(me, day.place(me, 1f) * it / (LANE_POINTS - 1)) + spot.value }, lane * MINE)
+                val look = Look(day, racers, me, lane, marks, along, colors)
                 onDrawBehind {
                     val at = now()
-                    val own = opening?.own() ?: 1f
-                    ground(course, lane, colors.surfaceContainer, colors.outlineVariant)
-                    // Last place first, so leaders lie on top. You are always on top of everyone.
-                    val order = day.order(at).reversed().filter { it != me } + me
-                    for (person in order) {
-                        val place = (day.place(person, at) * reveal.value).coerceIn(0f, 1f)
-                        val brush = if (person == me) {
-                            light.brush(racers[me].ribbon, size, place * 1.6f, 0f, size.height, 0f, 0f)
-                        } else {
-                            along[person]
-                        }
-                        ribbon(course, person, place, brush, colors.surfaceContainer, lane * if (person == me) MINE else 0.56f, if (person == me) own else 1f)
-                    }
-                    for (person in order) {
-                        val place = (day.place(person, at) * reveal.value).coerceIn(0f, 1f)
-                        val radius = lane * if (person == me) 1.02f * own else 0.74f
-                        if (radius <= 0f) continue
-                        head(course.point(person, place), racers[person].ribbon, marks[person], radius, person == me, colors.surfaceContainer)
-                    }
+                    // Tied to your own movement, so the light stands still when you do.
+                    val mine = light.brush(racers[me].ribbon, size, day.place(me, at) * reveal.value * 1.6f, 0f, size.height, 0f, 0f)
+                    track(course, look, mine, at, reveal.value, opening?.own() ?: 1f)
                 }
             },
     )
+}
+
+internal class Look(
+    val day: RaceDay,
+    val racers: List<Racer>,
+    val me: Int,
+    val lane: Float,
+    /** What stands in the circles, or null when they are too small for it. */
+    val marks: List<TextLayoutResult>?,
+    val along: List<Brush>,
+    val colors: ColorScheme,
+)
+
+/** [own] fades your own Ribbon while the opening still draws it. */
+internal fun DrawScope.track(course: Course, look: Look, mine: Brush, at: Float, reveal: Float, own: Float) {
+    val (me, lane) = look.me to look.lane
+    val road = look.colors.surfaceContainer
+    fun place(person: Int) = (look.day.place(person, at) * reveal).coerceIn(0f, 1f)
+    ground(course, lane, road, look.colors.outlineVariant)
+    // Last place first, so leaders lie on top. You are always on top of everyone.
+    val order = look.day.order(at).reversed().filter { it != me } + me
+    for (person in order) {
+        val (brush, width) = if (person == me) mine to MINE else look.along[person] to THEIRS
+        ribbon(course, person, place(person), brush, road, lane * width, if (person == me) own else 1f)
+    }
+    for (person in order) {
+        val radius = lane * if (person == me) 1.02f * own else 0.74f
+        if (radius > 0f) head(course.point(person, place(person)), look.racers[person].ribbon, look.marks?.get(person), radius, person == me, road)
+    }
 }
 
 private fun DrawScope.ground(course: Course, lane: Float, road: Color, line: Color) {
@@ -141,18 +159,18 @@ private fun DrawScope.ribbon(course: Course, person: Int, place: Float, brush: B
     drawPath(path, brush, alpha, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.head(at: Offset, ribbon: RibbonColors, mark: TextLayoutResult, radius: Float, mine: Boolean, road: Color) {
+private fun DrawScope.head(at: Offset, ribbon: RibbonColors, mark: TextLayoutResult?, radius: Float, mine: Boolean, road: Color) {
     if (mine) {
         val glow = radius * 2.3f
         drawCircle(Brush.radialGradient(listOf(ribbon.end.copy(alpha = 0.5f), Color.Transparent), at, glow), glow, at)
     }
     drawCircle(road, radius + 2.dp.toPx(), at)
     drawCircle(Brush.linearGradient(listOf(ribbon.end, ribbon.start), at - Offset(radius, radius), at + Offset(radius, radius)), radius, at)
-    drawText(mark, topLeft = at - Offset(mark.size.width / 2f, mark.size.height / 2f))
+    if (mark != null) drawText(mark, topLeft = at - Offset(mark.size.width / 2f, mark.size.height / 2f))
 }
 
 /** The geometry of the course: three straights joined by two wide bends. */
-private class Course(private val day: RaceDay) {
+internal class Course(private val day: RaceDay) {
     val people = day.people
     val middle = Path()
     val rails = List(people) { Path() }

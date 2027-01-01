@@ -58,6 +58,7 @@ import com.arnavdugad.fit.feature.today.DetailScreen
 import com.arnavdugad.fit.feature.today.TodayModel
 import com.arnavdugad.fit.feature.today.TodayScreen
 import com.arnavdugad.fit.feature.today.Welcome
+import com.arnavdugad.fit.feature.today.WidgetsScreen
 import com.arnavdugad.fit.feature.today.rememberAllow
 import com.arnavdugad.fit.feature.you.LinkRow
 import com.arnavdugad.fit.feature.you.RibbonScreen
@@ -77,6 +78,8 @@ import com.arnavdugad.fit.feature.lab.R as LabR
 
 @Serializable private data object YourRibbon : NavKey
 
+@Serializable private data object WidgetList : NavKey
+
 @Serializable private data object Privacy : NavKey
 
 @Serializable private data object Update : NavKey
@@ -92,7 +95,6 @@ import com.arnavdugad.fit.feature.lab.R as LabR
 @Serializable private data object Push : NavKey
 
 /** What the screens are made of. */
-@Suppress("LongParameterList")
 class Parts(
     val today: TodayModel,
     val you: YouModel,
@@ -153,6 +155,7 @@ private fun FitNavigation(parts: Parts, ribbon: RibbonKind, showPrivacy: Boolean
                         Morphing { YouScreen(parts.you, youScroll, rememberAllow(parts.today::refresh), { open(YourRibbon) }) { Links(parts, open) } }
                     }
                     entry<YourRibbon>(metadata = calm) { Morphing { RibbonScreen(parts.you, ribbon, back) } }
+                    entry<WidgetList> { WidgetsScreen(parts.today, back) }
                     entry<Privacy> { PrivacyScreen(parts.updates.isSupported, parts.account.isAvailable, back) }
                     entry<Update> { parts.updates.Screen(back) }
                     entry<Tests> { TestsScreen(parts.account.isAvailable, open, back) }
@@ -202,6 +205,7 @@ private fun SharedTransitionScope.Morphing(content: @Composable () -> Unit) {
 @Composable
 private fun Links(parts: Parts, open: (NavKey) -> Unit) {
     val updates = parts.updates
+    LinkRow(stringResource(R.string.widgets), stringResource(R.string.widgets_hint)) { open(WidgetList) }
     LinkRow(stringResource(R.string.privacy), stringResource(R.string.privacy_hint)) { open(Privacy) }
     LinkRow(stringResource(R.string.tests), stringResource(R.string.tests_hint)) { open(Tests) }
     val version = stringResource(R.string.version, BuildConfig.VERSION_NAME)

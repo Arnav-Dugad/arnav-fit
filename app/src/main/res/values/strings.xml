@@ -4,6 +4,8 @@
     <string name="app_name">Arnav Fit</string>
     <string name="tab_today">Today</string>
     <string name="tab_you">You</string>
+    <string name="widgets">Widgets</string>
+    <string name="widgets_hint">The race and your streak, on your home screen</string>
     <string name="tests">Tests</string>
     <string name="tests_hint">What is still being tried out</string>
     <string name="tests_intro">Each one answers a question about your phone before a feature is built on it.</string>

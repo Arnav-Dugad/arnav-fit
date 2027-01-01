@@ -46,6 +46,8 @@ internal class FakeHealth : DailySource {
 
     override suspend fun isAllowed(metric: Metric) = allowed
 
+    override suspend fun isAllowedInBackground() = allowed
+
     override suspend fun day(metric: Metric, date: LocalDate, now: Instant, zone: ZoneId): Day? {
         asked += date
         if (date == failOn) return null

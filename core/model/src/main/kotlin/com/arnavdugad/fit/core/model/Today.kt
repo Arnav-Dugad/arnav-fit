@@ -28,6 +28,8 @@ class Today(
     val track: PastTrack,
     val goal: Goal,
     val streak: Streak,
+    /** The last seven days up to today. */
+    val week: List<DayMark>,
     /** Only metrics that had data in the last weeks. */
     val metrics: List<MetricNow>,
 ) {
@@ -54,6 +56,7 @@ fun today(
     return Today(
         date, minute, track, goal,
         streak(date, totals, goal.amount, rest, off),
+        lastWeek(date, totals, goal.amount, rest, off),
         Metric.entries.mapNotNull { metric -> of(metric).takeIf { list -> list.any { it.total > 0 } }?.let { now(metric, date, it) } },
     )
 }

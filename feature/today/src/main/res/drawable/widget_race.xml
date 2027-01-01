@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown in Android's list of widgets until the app has real days to show. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="100dp" android:viewportWidth="200" android:viewportHeight="100">
+    <path android:pathData="M40,82 H148 A16,16 0 0 0 148,50 H56 A16,16 0 0 1 56,18 H120" android:strokeWidth="9" android:strokeLineCap="round" android:strokeColor="@color/widget_line" />
+</vector>

@@ -16,7 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.arnavdugad.fit.core.account.Account
 import com.arnavdugad.fit.core.data.RouteRepository
 import com.arnavdugad.fit.core.designsystem.FitTheme
@@ -26,8 +29,10 @@ import com.arnavdugad.fit.core.designsystem.RibbonKind
 import com.arnavdugad.fit.core.health.StepsReader
 import com.arnavdugad.fit.core.location.Recorder
 import com.arnavdugad.fit.feature.today.TodayModel
+import com.arnavdugad.fit.feature.today.Widgets
 import com.arnavdugad.fit.feature.you.YouModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -42,6 +47,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var updates: Updates
 
+    @Inject lateinit var widgets: Widgets
+
     private val today by viewModels<TodayModel>()
     private val you by viewModels<YouModel>()
     private val opening = Opening()
@@ -55,6 +62,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         showPrivacy = savedInstanceState == null && intent.asksForPrivacy()
         if (savedInstanceState == null) updates.onAppOpened()
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { widgets.follow() } }
         setContent {
             val parts = remember { Parts(today, you, steps, recorder, routes, account, updates) }
             val choices by you.choices.collectAsStateWithLifecycle()

@@ -82,6 +82,16 @@ class DayTest {
     }
 
     @Test
+    fun `the last week tells rest from missed, and today stays open`() {
+        fun day(ago: Long, total: Double) = today.minusDays(ago) to total
+        // Today is Wednesday, and Sunday is a rest day.
+        val totals = mapOf(day(0, 100.0), day(1, 900.0), day(2, 900.0), day(4, 900.0), day(5, 10.0))
+        val week = listOf(DayMark.Rest, DayMark.Missed, DayMark.Done, DayMark.Rest, DayMark.Done, DayMark.Done, DayMark.Open)
+        assertEquals(week, lastWeek(today, totals, 500.0, setOf(DayOfWeek.SUNDAY), off = setOf(today.minusDays(6))))
+        assertEquals(DayMark.Done, lastWeek(today, totals + day(0, 500.0), 500.0, emptySet()).last())
+    }
+
+    @Test
     fun `rest and sick days keep a streak without adding to it`() {
         fun day(ago: Long, total: Double) = today.minusDays(ago) to total
         // Today is Wednesday. Sunday (3 days ago) is a planned rest day.

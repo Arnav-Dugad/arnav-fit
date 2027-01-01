@@ -9,6 +9,7 @@ dependencies {
     implementation(projects.core.health)
     implementation(projects.core.model)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.health.connect)
     implementation(libs.androidx.lifecycle.compose)
     implementation(libs.androidx.lifecycle.viewmodel)

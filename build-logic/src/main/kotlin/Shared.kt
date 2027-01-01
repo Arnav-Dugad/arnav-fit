@@ -22,3 +22,6 @@ fun CommonExtension.sharedAndroid() {
     // Version bumps are reviewed by hand, so a new upstream release must not break CI.
     lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
 }
+
+/** Holds nothing. Only one task at a time may use it. */
+abstract class HiltTurns : org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None>

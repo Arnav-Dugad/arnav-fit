@@ -1,7 +1,7 @@
 complexity:
   LongMethod: { active: true, threshold: 80, ignoreAnnotated: ['Composable'] }
   NestedBlockDepth: { excludes: ['**/test/**'] }
-  LongParameterList: { functionThreshold: 8, ignoreAnnotated: ['Composable'], ignoreDefaultParameters: true }
+  LongParameterList: { functionThreshold: 8, constructorThreshold: 9, ignoreAnnotated: ['Composable'], ignoreDefaultParameters: true }
   TooManyFunctions: { active: false }
   CyclomaticComplexMethod: { ignoreSimpleWhenEntries: true, threshold: 18 }
 naming:

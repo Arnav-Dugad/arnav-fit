@@ -21,6 +21,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.coroutines.EmptyCoroutineContext
 
 class TodayRepositoryTest {
     private val zone = ZoneId.of("Asia/Kolkata")
@@ -29,7 +30,7 @@ class TodayRepositoryTest {
     private val health = FakeHealth()
     private val days = DayRepository(FakeDao(), health)
     private val settings = Settings(MemoryStore())
-    private val today = TodayRepository(days, settings)
+    private val today = TodayRepository(days, settings, EmptyCoroutineContext)
 
     @Test
     fun `a first day works with nothing at all`() = runTest {
@@ -58,6 +59,17 @@ class TodayRepositoryTest {
         val chosen = today.today(Clock.fixed(noon, zone)).first()
         assertEquals(Goal(6_000.0, chosen = true), chosen.goal)
         assertEquals(29, chosen.streak.days)
+    }
+
+    @Test
+    fun `a widget shows the moment steps were read, and nothing from yesterday`() = runTest {
+        assertNull(today.lastRead(Clock.fixed(noon, zone)))
+        health.totals[date] = 1_000.0
+        days.refresh(Metric.Steps, noon, zone)
+        val later = today.lastRead(Clock.fixed(noon.plusSeconds(3 * 3_600), zone))!!
+        assertEquals(12 * 60, later.minute)
+        assertEquals(1_000.0, later.metrics.single().total, 0.0)
+        assertNull(today.lastRead(Clock.fixed(noon.plusSeconds(24 * 3_600), zone)))
     }
 
     @Test

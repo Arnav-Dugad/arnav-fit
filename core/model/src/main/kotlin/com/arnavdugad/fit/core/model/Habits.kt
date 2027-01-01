@@ -27,6 +27,20 @@ fun streak(today: LocalDate, totals: Map<LocalDate, Double>, goal: Double, rest:
     return Streak(count, todayDone)
 }
 
+/** How one day went. [Open] is today while the goal is not reached yet. */
+enum class DayMark { Done, Rest, Missed, Open }
+
+/** The last seven days up to [today], oldest first. */
+fun lastWeek(today: LocalDate, totals: Map<LocalDate, Double>, goal: Double, rest: Set<DayOfWeek>, off: Set<LocalDate> = emptySet()): List<DayMark> =
+    (WEEK - 1 downTo 0).map { today.minusDays(it) }.map { date ->
+        when {
+            (totals[date] ?: 0.0) >= goal -> DayMark.Done
+            date.dayOfWeek in rest || date in off -> DayMark.Rest
+            date == today -> DayMark.Open
+            else -> DayMark.Missed
+        }
+    }
+
 private const val GOAL_DAYS = 28L
 private const val STRETCH = 1.05
 private const val WEEK = 7L

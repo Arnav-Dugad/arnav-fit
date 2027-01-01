@@ -32,6 +32,9 @@ interface DailySource {
 
     suspend fun isAllowed(metric: Metric): Boolean
 
+    /** Whether steps may be read while the app is closed. */
+    suspend fun isAllowedInBackground(): Boolean
+
     /** Null when Health Connect could not answer. A day without data is a [Day] with a total of 0. */
     suspend fun day(metric: Metric, date: LocalDate, now: Instant, zone: ZoneId): Day?
 }
@@ -43,6 +46,8 @@ class DailyReader @Inject constructor(@ApplicationContext private val context: C
 
     override suspend fun isAllowed(metric: Metric): Boolean =
         isAvailable && permission(metric) in client.permissionController.getGrantedPermissions()
+
+    override suspend fun isAllowedInBackground(): Boolean = isAvailable && BACKGROUND in client.permissionController.getGrantedPermissions()
 
     override suspend fun day(metric: Metric, date: LocalDate, now: Instant, zone: ZoneId): Day? {
         val start = date.atStartOfDay(zone).toInstant()
@@ -87,6 +92,8 @@ class DailyReader @Inject constructor(@ApplicationContext private val context: C
     }
 
     companion object {
+        const val BACKGROUND = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
+
         val permissions: Set<String> get() = Metric.entries.map(::permission).toSet()
 
         fun permission(metric: Metric): String = when (metric) {

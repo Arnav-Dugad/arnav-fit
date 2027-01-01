@@ -39,6 +39,8 @@ class DayRepository @Inject constructor(private val dao: DayDao, private val sou
 
     suspend fun isAllowed(metric: Metric): Boolean = source.isAvailable && source.isAllowed(metric)
 
+    suspend fun isAllowedInBackground(): Boolean = source.isAvailable && source.isAllowedInBackground()
+
     fun days(metric: Metric, from: LocalDate): Flow<List<Day>> =
         dao.since(metric.id, from.toEpochDay()).map { rows -> rows.mapNotNull(DayEntity::toDay) }
 
@@ -68,6 +70,10 @@ class DayRepository @Inject constructor(private val dao: DayDao, private val sou
         // A clock that was set back must not make a reading look fresh for ever.
         return !everything && readAt >= startOf(date.plusDays(1)) && readAt <= now && Duration.between(readAt, now) < ReadAgain
     }
+
+    /** When this day was last read, or null. */
+    suspend fun readAt(metric: Metric, date: LocalDate): Instant? =
+        dao.readTimes(metric.id, date.toEpochDay()).firstOrNull { it.date == date.toEpochDay() }?.let { Instant.ofEpochMilli(it.readAtMs) }
 
     /** Forgets everything read so far. Health Connect keeps its own copy. */
     suspend fun clear() = dao.clear()

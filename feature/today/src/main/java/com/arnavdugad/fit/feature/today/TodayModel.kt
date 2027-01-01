@@ -26,7 +26,12 @@ import javax.inject.Inject
 internal class TodayState(val today: Today, val choices: Choices)
 
 @HiltViewModel
-class TodayModel @Inject constructor(internal val repository: TodayRepository, private val days: DayRepository, internal val settings: Settings) : ViewModel() {
+class TodayModel @Inject constructor(
+    internal val repository: TodayRepository,
+    private val days: DayRepository,
+    internal val settings: Settings,
+    internal val widgets: Widgets,
+) : ViewModel() {
     /** Null for the moment until the first rows are read from the phone. */
     internal val state: StateFlow<TodayState?> = combine(repository.today(), settings.choices, ::TodayState)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -40,6 +45,8 @@ class TodayModel @Inject constructor(internal val repository: TodayRepository, p
         private set
 
     internal val hasHealthConnect: Boolean get() = days.isAvailable
+
+    internal suspend fun isAllowedInBackground() = days.isAllowedInBackground()
 
     /** Nothing is drawn before this, so the first picture is the right one. */
     val isLoaded: Boolean get() = state.value != null

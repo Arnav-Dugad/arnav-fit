@@ -26,12 +26,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
@@ -64,6 +66,8 @@ fun RibbonChart(
     val swell = remember { Animatable(0f) }
     var finger by remember { mutableFloatStateOf(0f) }
     val pick by rememberUpdatedState(onSelect)
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val last by rememberUpdatedState(values.lastIndex)
     LaunchedEffect(values) {
         grow.snapTo(0f)
         grow.animateTo(1f, FitMotion.fluid())
@@ -81,11 +85,12 @@ fun RibbonChart(
                 progressBarRangeInfo = ProgressBarRangeInfo(at.toFloat(), 0f..values.lastIndex.toFloat(), values.size - 2)
                 setProgress { pick(it.roundToInt().coerceIn(values.indices)); true }
             }
-            .pointerInput(values) {
+            .pointerInput(mirrored) {
                 val inset = INSET.toPx()
                 fun choose(x: Float) {
-                    finger = ((x - inset) / (size.width - inset * 2)).coerceIn(0f, 1f)
-                    pick((finger * values.lastIndex).roundToInt())
+                    val along = ((x - inset) / (size.width - inset * 2)).coerceIn(0f, 1f)
+                    finger = if (mirrored) 1f - along else along
+                    pick((finger * last).roundToInt())
                 }
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -102,7 +107,7 @@ fun RibbonChart(
                 }
             }
             .drawWithCache {
-                val chart = Chart(values, mark, size, INSET.toPx())
+                val chart = Chart(values, mark, size, INSET.toPx(), mirrored)
                 onDrawBehind {
                     marks(chart, line, ink)
                     line(chart, ribbon, grow.value, finger, swell.value)
@@ -113,7 +118,7 @@ fun RibbonChart(
 }
 
 /** Where every value lies. The scale starts at zero, so half the height is half as much. */
-private class Chart(private val values: List<Float?>, mark: Float?, private val size: Size, val inset: Float) {
+private class Chart(private val values: List<Float?>, mark: Float?, private val size: Size, val inset: Float, private val mirrored: Boolean) {
     val last = values.lastIndex
     private val width = size.width - inset * 2
     private val height = size.height - inset * 2
@@ -123,9 +128,10 @@ private class Chart(private val values: List<Float?>, mark: Float?, private val 
     /** How high the line to reach is drawn, or null without one. */
     val markY = mark?.let { size.height - inset - height * it / top }
 
-    fun x(k: Int) = inset + width * k / last
+    /** Time runs the way people read. */
+    fun x(t: Float) = inset + width * if (mirrored) 1f - t else t
 
-    fun point(t: Float, grown: Float) = Offset(inset + width * t, size.height - inset - height * curve(heights, t) * grown)
+    fun point(t: Float, grown: Float) = Offset(x(t), size.height - inset - height * curve(heights, t) * grown)
 
     fun isKnown(t: Float): Boolean {
         val at = t * last
@@ -140,7 +146,7 @@ private class Chart(private val values: List<Float?>, mark: Float?, private val 
 
 private fun DrawScope.marks(chart: Chart, line: Color, ink: Color) {
     for (k in 0..chart.last) {
-        val x = chart.x(k)
+        val x = chart.x(k / chart.last.toFloat())
         drawLine(line.copy(alpha = 0.6f), Offset(x, size.height - 5.dp.toPx()), Offset(x, size.height), 2.dp.toPx(), StrokeCap.Round)
     }
     val y = chart.markY ?: return

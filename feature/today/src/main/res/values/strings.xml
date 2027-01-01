@@ -93,4 +93,22 @@
     <string name="welcome_later">Not now</string>
     <string name="welcome_missing">This phone has no Health Connect, which counts your steps. You can look around without it.</string>
     <string name="welcome_start">Start</string>
+    <string name="widgets">Widgets</string>
+    <string name="widget_race">Race</string>
+    <string name="widget_race_hint">Your track, and who is next</string>
+    <string name="widget_streak">Streak</string>
+    <string name="widget_streak_hint">Your last seven days</string>
+    <string name="widget_add">Add</string>
+    <string name="widget_by_hand">To add one, hold an empty spot on your home screen and pick Widgets.</string>
+    <string name="widget_fresh">Fresh while the app is closed</string>
+    <string name="widget_fresh_on">Widgets look for new steps every half hour.</string>
+    <string name="widget_fresh_off">Without this, widgets only change when you open the app. Steps are still read on this phone only.</string>
+    <string name="widget_empty">Open the app to start the race</string>
+    <!-- Spoken: "Today, 9,217 steps. 655 steps to pass your best day. About 7 minutes of walking." -->
+    <string name="widget_race_words">%1$s, %2$s. %3$s. %4$s.</string>
+    <!-- Stands under a big number. -->
+    <plurals name="widget_days">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
 </resources>

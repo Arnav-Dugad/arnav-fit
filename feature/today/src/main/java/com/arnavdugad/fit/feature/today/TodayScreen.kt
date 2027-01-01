@@ -50,6 +50,8 @@ import com.arnavdugad.fit.core.designsystem.BarSpace
 import com.arnavdugad.fit.core.designsystem.CardShape
 import com.arnavdugad.fit.core.designsystem.EmptyState
 import com.arnavdugad.fit.core.designsystem.FitMotion
+import com.arnavdugad.fit.core.designsystem.LocalDark
+import com.arnavdugad.fit.core.designsystem.LocalRibbon
 import com.arnavdugad.fit.core.designsystem.MetricCard
 import com.arnavdugad.fit.core.designsystem.MetricText
 import com.arnavdugad.fit.core.designsystem.Notice
@@ -71,11 +73,9 @@ import com.arnavdugad.fit.core.model.Today
 import com.arnavdugad.fit.core.model.chase
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private const val ME = 0
-private const val STEPS_PER_MINUTE = 105
 private val WIDE = 840.dp
 
 @Composable
@@ -173,7 +173,7 @@ private fun Race(today: Today, text: MetricText) {
         if (!scrubbing) time.animateTo(1f, FitMotion.fluid())
     }
     val at by remember(track) { derivedStateOf { time.value.coerceIn(0f, 1f) } }
-    val racers = racers(track.rivals, today.date)
+    val racers = racers(LocalResources.current, track.rivals, today.date, LocalRibbon.current, LocalDark.current)
     val order = track.day.order(at)
     val clock = clock((at * track.now).roundToInt())
     val mine = text.amount(Metric.Steps, track.amount(ME, at))
@@ -203,24 +203,9 @@ private fun Race(today: Today, text: MetricText) {
 /** One line naming the next one to catch, and what it takes. */
 @Composable
 private fun Catch(chase: Chase, text: MetricText, today: Today) = Column(Modifier.padding(horizontal = 4.dp), Arrangement.spacedBy(2.dp)) {
-    val style = MaterialTheme.typography.titleLarge
-    val ink = MaterialTheme.colorScheme.onBackground
-    when (chase) {
-        is Chase.Behind -> {
-            val gap = ceil(chase.gap).coerceAtLeast(1.0)
-            val minutes = ceil(gap / STEPS_PER_MINUTE).toInt()
-            Text(stringResource(R.string.catch_behind, text.amount(Metric.Steps, gap).toString(), rivalInText(chase.rival, today.date)), color = ink, style = style)
-            Quiet(pluralStringResource(R.plurals.catch_walk, minutes, minutes))
-        }
-        is Chase.Leading -> {
-            Text(stringResource(R.string.catch_leading), color = ink, style = style)
-            Quiet(stringResource(R.string.catch_lead, text.amount(Metric.Steps, chase.lead).toString(), rivalInText(chase.rival, today.date)))
-        }
-        Chase.Alone -> {
-            Text(stringResource(R.string.catch_alone), color = ink, style = style)
-            Quiet(stringResource(R.string.catch_alone_hint))
-        }
-    }
+    val words = catching(LocalResources.current, chase, text, today.date)
+    Text(words.title, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleLarge)
+    Quiet(words.hint)
 }
 
 @Composable
