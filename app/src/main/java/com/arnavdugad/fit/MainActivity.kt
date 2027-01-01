@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.arnavdugad.fit.core.account.Account
 import com.arnavdugad.fit.core.designsystem.FitTheme
 import com.arnavdugad.fit.core.health.StepsReader
 import com.arnavdugad.fit.core.location.Recorder
@@ -21,6 +22,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var recorder: Recorder
 
+    @Inject lateinit var account: Account
+
     @Inject lateinit var updates: Updates
 
     private var showPrivacy by mutableStateOf(false)
@@ -32,7 +35,7 @@ class MainActivity : ComponentActivity() {
         showPrivacy = savedInstanceState == null && intent.asksForPrivacy()
         if (savedInstanceState == null) updates.onAppOpened()
         setContent {
-            FitTheme { FitNavigation(steps, recorder, updates, showPrivacy) { showPrivacy = false } }
+            FitTheme { FitNavigation(steps, recorder, account, updates, showPrivacy) { showPrivacy = false } }
         }
     }
 

@@ -6,6 +6,8 @@
     <string name="lab_steps_hint">Does Health Connect count this phone correctly?</string>
     <string name="lab_recording">Recording with the screen off</string>
     <string name="lab_recording_hint">Does every second survive in your pocket?</string>
+    <string name="lab_push">Sign in and push</string>
+    <string name="lab_push_hint">Can our server reach this phone?</string>
     <string name="lab_copy">Copy result</string>
     <string name="lab_copied">Copied</string>
 
@@ -31,6 +33,27 @@
     <string name="steps_ms">%1$d ms</string>
     <string name="steps_unknown">Not reported</string>
     <string name="steps_refresh">Read again</string>
+
+    <string name="push_why">Sign in with Google, then send yourself a message through our server.</string>
+    <string name="push_sign_in">Sign in with Google</string>
+    <string name="push_person">Signed in as</string>
+    <string name="push_no_name">No name</string>
+    <string name="push_phone">This phone</string>
+    <string name="push_connected">Registered</string>
+    <string name="push_not_connected">Not registered</string>
+    <string name="push_send">Send a test message</string>
+    <string name="push_accepted">Phones it was sent to</string>
+    <string name="push_arrived">Arrived after</string>
+    <string name="push_ms">%1$d ms</string>
+    <string name="push_sign_out">Sign out</string>
+    <string name="push_delete">Delete account</string>
+    <string name="push_delete_sure">Tap again to delete for good</string>
+    <string name="push_offline">No connection. Try again when you’re online.</string>
+    <string name="push_server">That didn’t work. Try again in a moment.</string>
+    <string name="push_slow_down">Wait 10 seconds between messages.</string>
+    <string name="push_not_ready">The server can’t send messages yet.</string>
+    <string name="push_no_google">Google sign-in didn’t work. Check that this phone has a Google account.</string>
+    <string name="push_again">Sign out, sign in again, then retry.</string>
 
     <string name="rec_why">Start, lock the phone, and carry it for 30 minutes. Your route stays on this phone.</string>
     <string name="rec_start">Start recording</string>

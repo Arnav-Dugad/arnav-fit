@@ -10,5 +10,7 @@
     <string name="privacy_location">Location is used only while you record. Routes are saved on this phone and are not uploaded.</string>
     <string name="privacy_network">The app downloads map tiles from OpenFreeMap, and this build checks GitHub for updates. Neither receives your health data.</string>
     <string name="privacy_network_play">The app downloads map tiles from OpenFreeMap. It receives none of your health data.</string>
-    <string name="privacy_delete">Uninstalling the app deletes everything it saved.</string>
+    <string name="privacy_account">If you sign in, Google’s Firebase keeps your name, email and photo address. Our server keeps an ID for this phone so it can send you messages.</string>
+    <string name="privacy_delete">Uninstalling the app deletes everything it saved on this phone.</string>
+    <string name="privacy_delete_account">Delete account, on the sign-in screen, removes your account and what our server keeps.</string>
 </resources>

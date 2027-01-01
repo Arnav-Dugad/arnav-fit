@@ -2,6 +2,11 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.0.3
+
+- New test: sign in with Google and register this phone for messages.
+- You can delete your account and everything our server keeps about you.
+
 ## 0.0.2
 
 - Nothing new on screen. This release proves that updates from GitHub reach your phone.

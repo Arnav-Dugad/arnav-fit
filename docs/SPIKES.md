@@ -33,8 +33,11 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 ## 3. Worker: check a Firebase token, send a push
 
-- Done and tested in the real Workers runtime: 21 tests. They cover wrong project, wrong issuer, expired, future, unsigned and foreign-signed tokens, rate limits, device ownership and dead devices.
+- Done and tested in the real Workers runtime: 23 tests. They cover wrong project, wrong issuer, expired, future, unsigned and foreign-signed tokens, rate limits, device ownership and dead devices.
 - The live Worker accepts a real Firebase token (from an anonymous test user) and refuses a changed or missing one.
+- From the app, in a shrunk build on the emulator: signed in to Firebase, registered the phone with Google, and our server saved it. Deleting the account removed the row. This used a test account without a name.
+- The signed release build opens Google's own sign-in screen. Finishing it needs a Google account, so it is for the phone.
+- Firebase is retiring registration tokens, so phones are addressed by installation ID (`fid`) from the start.
 - **Not proven yet:** a real push. It needs the Firebase service account key (`SETUP.md`, step 3).
 
 ## 4. Recording with the screen off

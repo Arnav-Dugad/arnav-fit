@@ -62,7 +62,7 @@ The versions are in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml) 
 | Haze | 2.3.0 | [docs](https://chrisbanes.github.io/haze/) |
 | Ktor / Coil | 3.6.3 / 3.7.0 (Coil not added yet) | [Ktor](https://ktor.io/), [Coil](https://coil-kt.github.io/coil/) |
 | H3 | 4.6.0 (not added yet) | [GitHub](https://github.com/uber/h3-java). The arm64 library is 16 KB aligned. |
-| Firebase BOM | 35.3.0 (not added yet) | [Firebase](https://firebase.google.com/support/release-notes/android) |
+| Firebase BOM | 35.3.0 | [Firebase](https://firebase.google.com/support/release-notes/android) |
 | Hono / Zod / jose / Wrangler | 5.0.7 / 4.6.7 / 6.3.1 / 4.177.0 | [npm](https://www.npmjs.com/) |
 
 detekt is the one old tool: 1.23.8 is its newest stable release, and 2.0 is still alpha.

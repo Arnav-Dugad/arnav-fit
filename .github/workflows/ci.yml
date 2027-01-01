@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # Pull requests from forks have no secrets. The app then builds without sign-in.
+      - env: { GOOGLE_SERVICES: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: if [ -n "$GOOGLE_SERVICES" ]; then printf '%s' "$GOOGLE_SERVICES" > app/google-services.json; fi
       - run: ./gradlew ${{ matrix.tasks }} --stacktrace
       - name: The Play build must not be able to install apps
         if: matrix.name == 'release build'

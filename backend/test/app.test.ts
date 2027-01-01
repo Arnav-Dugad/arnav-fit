@@ -7,17 +7,18 @@ import { Push, type PushResult } from "../src/push";
 const bindings = env as unknown as Env & { MIGRATIONS: D1Migration[] };
 const NOW = Date.UTC(2027, 0, 1, 12);
 const SECONDS = NOW / 1000;
-const DEVICE = "device-token-that-is-long-enough:1";
+const DEVICE = "cAnna_installation-id1";
+const BEN = "cBen_installation-id01";
 
 let google: CryptoKeyPair;
 let stranger: CryptoKeyPair;
 let time = NOW;
 let sent: string[] = [];
-let answer: (token: string) => PushResult = () => "sent";
+let answer: (id: string) => PushResult = () => "sent";
 
 const app = createApp({
   keys: async () => google.publicKey,
-  push: () => ({ send: async (token) => (sent.push(token), answer(token)) }),
+  push: () => ({ send: async (id) => (sent.push(id), answer(id)) }),
   now: () => time,
 });
 
@@ -75,7 +76,7 @@ describe("sign in", () => {
   });
 
   it("needs a token on every private route", async () => {
-    for (const [method, path] of [["GET", "/v1/me"], ["PUT", "/v1/device"], ["POST", "/v1/push/test"], ["GET", "/v1/unknown"]] as const) {
+    for (const [method, path] of [["GET", "/v1/me"], ["DELETE", "/v1/me"], ["PUT", "/v1/device"], ["POST", "/v1/push/test"], ["GET", "/v1/unknown"]] as const) {
       expect((await call(method, path)).status).toBe(401);
     }
     expect((await call("GET", "/health")).status).toBe(200);
@@ -84,43 +85,51 @@ describe("sign in", () => {
 
 describe("push", () => {
   it("reaches only the caller's own devices", async () => {
-    await call("PUT", "/v1/device", await token("anna"), { token: DEVICE });
-    await call("PUT", "/v1/device", await token("ben"), { token: `${DEVICE}-ben` });
+    await call("PUT", "/v1/device", await token("anna"), { id: DEVICE });
+    await call("PUT", "/v1/device", await token("ben"), { id: BEN });
     expect(await (await call("POST", "/v1/push/test", await token("anna"))).json()).toEqual({ sent: 1, removed: 0 });
     expect(sent).toEqual([DEVICE]);
   });
 
   it("follows a phone to its new account", async () => {
-    await call("PUT", "/v1/device", await token("anna"), { token: DEVICE });
-    await call("PUT", "/v1/device", await token("ben"), { token: DEVICE });
+    await call("PUT", "/v1/device", await token("anna"), { id: DEVICE });
+    await call("PUT", "/v1/device", await token("ben"), { id: DEVICE });
     expect(await (await call("POST", "/v1/push/test", await token("anna"))).json()).toEqual({ sent: 0, removed: 0 });
   });
 
   it("keeps the newest five devices", async () => {
     for (let i = 0; i < 7; i++) {
       time += 1;
-      await call("PUT", "/v1/device", await token(), { token: `${DEVICE}-${i}` });
+      await call("PUT", "/v1/device", await token(), { id: DEVICE.slice(0, -1) + i });
     }
     await call("POST", "/v1/push/test", await token());
     expect(sent.map((t) => t.at(-1)).sort()).toEqual(["2", "3", "4", "5", "6"]);
   });
 
   it("forgets a device that no longer exists", async () => {
-    await call("PUT", "/v1/device", await token(), { token: DEVICE });
+    await call("PUT", "/v1/device", await token(), { id: DEVICE });
     answer = () => "gone";
     expect(await (await call("POST", "/v1/push/test", await token())).json()).toEqual({ sent: 0, removed: 1 });
     expect(await bindings.DB.prepare("SELECT COUNT(*) AS n FROM device").first("n")).toBe(0);
   });
 
+  it("deletes everything about the caller and nobody else", async () => {
+    await call("PUT", "/v1/device", await token("anna"), { id: DEVICE });
+    await call("PUT", "/v1/device", await token("ben"), { id: BEN });
+    await call("POST", "/v1/push/test", await token("anna"));
+    expect((await call("DELETE", "/v1/me", await token("anna"))).status).toBe(204);
+    expect((await bindings.DB.prepare("SELECT uid FROM device UNION ALL SELECT uid FROM push_limit").all()).results).toEqual([{ uid: "ben" }]);
+  });
+
   it("limits how often a person can send", async () => {
-    await call("PUT", "/v1/device", await token(), { token: DEVICE });
+    await call("PUT", "/v1/device", await token(), { id: DEVICE });
     expect((await call("POST", "/v1/push/test", await token())).status).toBe(200);
     expect((await call("POST", "/v1/push/test", await token())).status).toBe(429);
     time += 10_000;
     expect((await call("POST", "/v1/push/test", await token())).status).toBe(200);
   });
 
-  it.each([["no json", "{"], ["a short token", { token: "x" }], ["extra fields", { token: DEVICE, uid: "ben" }], ["a huge body", "x".repeat(5000)]])(
+  it.each([["no json", "{"], ["a short id", { id: "x" }], ["an old registration token", { token: DEVICE }], ["extra fields", { id: DEVICE, uid: "ben" }], ["a huge body", "x".repeat(5000)]])(
     "rejects %s",
     async (_, body) => expect((await call("PUT", "/v1/device", await token(), body)).status).toBe(400),
   );
@@ -143,6 +152,7 @@ describe("FCM", () => {
     await push.send(DEVICE, { title: "a", body: "b" });
     expect(calls.map((c) => new URL(c.url).host)).toEqual(["oauth2.googleapis.com", "fcm.googleapis.com", "fcm.googleapis.com"]);
     expect(calls[1]!.headers.get("authorization")).toBe("Bearer secret");
+    expect(await calls[1]!.json()).toMatchObject({ message: { fid: DEVICE } });
     time += 3_500_000;
     await push.send(DEVICE, { title: "a", body: "b" });
     expect(calls).toHaveLength(5);

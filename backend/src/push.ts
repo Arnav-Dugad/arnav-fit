@@ -27,15 +27,15 @@ export class Push {
     this.account = ServiceAccount.parse(JSON.parse(serviceAccountJson));
   }
 
-  async send(deviceToken: string, message: Message): Promise<PushResult> {
+  async send(installationId: string, message: Message): Promise<PushResult> {
     const response = await this.http(`https://fcm.googleapis.com/v1/projects/${this.account.project_id}/messages:send`, {
       method: "POST",
       headers: { authorization: `Bearer ${await this.accessToken()}`, "content-type": "application/json" },
-      body: JSON.stringify({ message: { token: deviceToken, notification: message, android: { priority: "high" } } }),
+      body: JSON.stringify({ message: { fid: installationId, notification: message, android: { priority: "high" } } }),
     });
     if (response.ok) return "sent";
     const detail = await response.text();
-    // The app was removed or its token was replaced, so this device should be forgotten.
+    // The app was removed or signed out, so this device should be forgotten.
     if (response.status === 404 || detail.includes("UNREGISTERED")) return "gone";
     console.error("push failed", response.status);
     return "failed";

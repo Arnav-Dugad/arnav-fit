@@ -8,4 +8,5 @@ dependencies {
     implementation(libs.gradle.hilt)
     implementation(libs.gradle.serialization)
     implementation(libs.gradle.room)
+    implementation(libs.gradle.google.services)
 }

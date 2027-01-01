@@ -4,6 +4,7 @@ plugins {
     id("fit.hilt")
 }
 dependencies {
+    implementation(projects.core.account)
     implementation(projects.core.designsystem)
     implementation(projects.core.health)
     implementation(projects.core.location)

@@ -39,6 +39,7 @@ The PC has 16 GB. Do not run a full build and the emulator at the same time.
 | Module | Job |
 |---|---|
 | `app` | Navigation, flavours, `app_name` (the only place the name lives) |
+| `core:account` | Google sign-in, push registration, our server. Hidden when `app/google-services.json` is missing |
 | `core:model` | Pure Kotlin logic, no Android |
 | `core:designsystem` | Theme, type, Squircle, Ribbon, icons, components |
 | `core:database` | Room 3. Source of truth for the UI |
@@ -74,5 +75,6 @@ Modules are created when they get real code, never empty.
 3. Commit, then `git tag vX.Y.Z` and `git push origin vX.Y.Z`. CI tests, signs and publishes.
 
 The app reads `releases/latest/download/update.json`, so a release without that file stops all updates.
+Test sign-in on the emulator: `-Parnavfit.testAnonymous=true` (debug and benchmark builds only).
 Test updates locally: `scripts/release-files.mjs` with `--url`, a local web server, `adb reverse tcp:PORT tcp:PORT`, and
 `-Parnavfit.testUpdateUrl=http://localhost:PORT/update.json`. Not `10.0.2.2`: Android 17 blocks local network addresses.
