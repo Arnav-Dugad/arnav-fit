@@ -1,0 +1,35 @@
+<!-- Made by scripts/logo.py from the line in Logo.kt. Do not edit by hand. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <group android:scaleX="0.7517" android:scaleY="0.7517" android:translateX="13.998" android:translateY="8.162">
+                <path android:name="line" android:pathData="M24,82 C33,62 40,44 47,31 C51,23 57,23 61,31 C68,45 74,60 81,76 C85,86 76,89 70,80 C62,68 50,62 33,63" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathStart="0" android:trimPathEnd="0">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient android:type="linear" android:startX="24.00" android:startY="84.00" android:endX="84.00" android:endY="26.00" android:startColor="@color/mark_start" android:endColor="@color/mark_end" />
+                    </aapt:attr>
+                </path>
+                <path android:name="gap" android:pathData="M24,82 C33,62 40,44 47,31 C51,23 57,23 61,31 C68,45 74,60 81,76 C85,86 76,89 70,80 C62,68 50,62 33,63" android:strokeWidth="15.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathStart="0.9" android:trimPathEnd="0.9" android:strokeColor="@color/start_background" />
+                <path android:name="tail" android:pathData="M24,82 C33,62 40,44 47,31 C51,23 57,23 61,31 C68,45 74,60 81,76 C85,86 76,89 70,80 C62,68 50,62 33,63" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathStart="0.72" android:trimPathEnd="0.72">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient android:type="linear" android:startX="24.00" android:startY="84.00" android:endX="84.00" android:endY="26.00" android:startColor="@color/mark_start" android:endColor="@color/mark_end" />
+                    </aapt:attr>
+                </path>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="line">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="0.74" android:valueType="floatType" android:startOffset="0" android:duration="340" android:interpolator="@android:anim/linear_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="gap">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.9" android:valueTo="1" android:valueType="floatType" android:startOffset="434" android:duration="154" android:interpolator="@android:anim/decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="tail">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.72" android:valueTo="1" android:valueType="floatType" android:startOffset="331" android:duration="257" android:interpolator="@android:anim/decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+</animated-vector>

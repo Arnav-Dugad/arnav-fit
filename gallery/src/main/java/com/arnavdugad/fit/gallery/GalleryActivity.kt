@@ -52,7 +52,6 @@ import com.arnavdugad.fit.core.designsystem.FitTheme
 import com.arnavdugad.fit.core.designsystem.GlassBar
 import com.arnavdugad.fit.core.designsystem.GlassSheet
 import com.arnavdugad.fit.core.designsystem.MainButton
-import com.arnavdugad.fit.core.designsystem.Mark
 import com.arnavdugad.fit.core.designsystem.Quiet
 import com.arnavdugad.fit.core.designsystem.RibbonKind
 import com.arnavdugad.fit.core.designsystem.ScreenFade
@@ -68,7 +67,6 @@ data class Look(
     val ribbon: RibbonKind = RibbonKind.Mint,
     val wide: Boolean = false,
     val longNames: Boolean = false,
-    val mark: Mark = Mark.Fold,
 )
 
 /** Things more than one page, or the frame check, needs to reach. */
@@ -109,8 +107,7 @@ private fun Gallery() {
     var ribbon by rememberSaveable { mutableStateOf(RibbonKind.Mint) }
     var wide by rememberSaveable { mutableStateOf(false) }
     var long by rememberSaveable { mutableStateOf(false) }
-    var mark by rememberSaveable { mutableStateOf(Mark.Fold) }
-    val look = Look(theme, ribbon, wide, long, mark)
+    val look = Look(theme, ribbon, wide, long)
     val dark = when (theme) {
         1 -> true
         2 -> false
@@ -123,7 +120,6 @@ private fun Gallery() {
             ribbon = it.ribbon
             wide = it.wide
             long = it.longNames
-            mark = it.mark
         }
     }
 }
@@ -183,7 +179,7 @@ private fun Stage(look: Look, onLook: (Look) -> Unit) {
                 )
                 MainButton("Done", { stage.sheet = false })
             }
-            if (stage.launching) Launch(look.mark) { stage.launching = false }
+            if (stage.launching) Launch { stage.launching = false }
         }
     }
 }

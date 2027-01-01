@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/logo.py from the line in Logo.kt. Do not edit by hand. -->
+<resources>
+    <color name="mark_start">#01FCE0</color>
+    <color name="mark_end">#55C13A</color>
+</resources>

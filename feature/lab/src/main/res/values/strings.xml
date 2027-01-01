@@ -55,7 +55,7 @@
     <string name="push_no_google">Google sign-in didn’t work. Check that this phone has a Google account.</string>
     <string name="push_again">Sign out, sign in again, then retry.</string>
 
-    <string name="rec_why">Start, lock the phone, and carry it for 30 minutes. Your route stays on this phone.</string>
+    <string name="rec_why">Start, lock the phone, and leave it by a window for 30 minutes. You don’t have to walk. Your route stays on this phone.</string>
     <string name="rec_start">Start recording</string>
     <string name="rec_resume">Carry on recording</string>
     <string name="rec_stop">Stop</string>

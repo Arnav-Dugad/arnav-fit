@@ -4,7 +4,6 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +42,6 @@ import com.arnavdugad.fit.core.designsystem.LocalReduceMotion
 import com.arnavdugad.fit.core.designsystem.LocalRibbon
 import com.arnavdugad.fit.core.designsystem.Logo
 import com.arnavdugad.fit.core.designsystem.MainButton
-import com.arnavdugad.fit.core.designsystem.Mark
 import com.arnavdugad.fit.core.designsystem.NumberStyle
 import com.arnavdugad.fit.core.designsystem.Quiet
 import com.arnavdugad.fit.core.designsystem.Ribbon
@@ -63,9 +61,8 @@ fun LookPage(look: Look, onLook: (Look) -> Unit, stage: Stage) {
     GalleryPage("Look", "Change these, then walk through the other pages.", rememberScrollState()) {
         Segments(listOf("Phone", "Dark", "Light"), look.theme, { onLook(look.copy(theme = it)) })
         Heading("Logo")
-        Text("Three to choose from. Tap one to see it draw itself.", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyLarge)
-        Mark.entries.forEachIndexed { i, mark -> MarkCard(i + 1, mark, look.mark == mark) { onLook(look.copy(mark = mark)) } }
-        MainButton("Play the opening with logo ${look.mark.ordinal + 1}", { stage.launching = true })
+        MarkCard()
+        MainButton("Play the opening", { stage.launching = true })
         Heading("Your Ribbon")
         Ribbons(look.ribbon) { onLook(look.copy(ribbon = it)) }
         SolidCard {
@@ -85,12 +82,7 @@ fun LookPage(look: Look, onLook: (Look) -> Unit, stage: Stage) {
 }
 
 @Composable
-private fun MarkCard(number: Int, mark: Mark, picked: Boolean, onPick: () -> Unit) {
-    val (name, idea) = when (mark) {
-        Mark.Fold -> "Fold" to "One Ribbon folded into an A."
-        Mark.Course -> "Course" to "The track from Today, start to finish."
-        Mark.Pass -> "Pass" to "A line that overtakes itself."
-    }
+private fun MarkCard() {
     val colors = MaterialTheme.colorScheme
     val drawn = remember { Animatable(0f) }
     var run by remember { mutableIntStateOf(0) }
@@ -103,35 +95,31 @@ private fun MarkCard(number: Int, mark: Mark, picked: Boolean, onPick: () -> Uni
             .fillMaxWidth()
             .clip(Squircle(32.dp))
             .background(colors.surfaceContainer)
-            .then(if (picked) Modifier.border(2.dp, colors.onSurface, Squircle(32.dp)) else Modifier)
-            .selectable(picked, role = Role.RadioButton) {
-                run++
-                onPick()
-            }
+            .clickable(onClickLabel = "Draw it again") { run++ }
             .padding(20.dp),
         Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-            Logo(mark, colors.surfaceContainer, Modifier.size(132.dp)) { drawn.value }
+            Logo(colors.surfaceContainer, Modifier.size(132.dp)) { drawn.value }
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                Text("$number. $name", color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
-                Quiet(idea)
+                Text("Fold", color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
+                Quiet("One Ribbon folded into an A. Tap to draw it again.")
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            AppIcon(mark, Ink, RibbonKind.Mint.colors(isDark = true), 60.dp)
-            AppIcon(mark, Mist, RibbonKind.Mint.colors(isDark = false), 60.dp)
+            AppIcon(Ink, RibbonKind.Mint.colors(isDark = true), 60.dp)
+            AppIcon(Mist, RibbonKind.Mint.colors(isDark = false), 60.dp)
             // What Android draws when the person asked for themed icons: one colour only.
-            AppIcon(mark, colors.surfaceContainerHigh, RibbonColors(colors.onSurface, colors.onSurface), 60.dp)
-            AppIcon(mark, Ink, RibbonKind.Mint.colors(isDark = true), 28.dp)
+            AppIcon(colors.surfaceContainerHigh, RibbonColors(colors.onSurface, colors.onSurface), 60.dp)
+            AppIcon(Ink, RibbonKind.Mint.colors(isDark = true), 28.dp)
         }
     }
 }
 
 /** As a launcher shows it: only the middle two thirds of an icon are sure to be visible. */
 @Composable
-private fun AppIcon(mark: Mark, ground: Color, colors: RibbonColors, size: Dp) {
-    Box(Modifier.size(size).clip(Squircle(size * 0.32f)).background(ground), Alignment.Center) { Logo(mark, ground, Modifier.size(size * 0.98f), colors) }
+private fun AppIcon(ground: Color, colors: RibbonColors, size: Dp) {
+    Box(Modifier.size(size).clip(Squircle(size * 0.32f)).background(ground), Alignment.Center) { Logo(ground, Modifier.size(size * 0.98f), colors) }
 }
 
 @Composable
@@ -198,7 +186,7 @@ private fun Smoothness(stage: Stage) {
 
 /** The opening: the mark draws itself, then makes way. */
 @Composable
-fun Launch(mark: Mark, onEnd: () -> Unit) {
+fun Launch(onEnd: () -> Unit) {
     val drawn = remember { Animatable(0f) }
     val leave = remember { Animatable(0f) }
     val ground = MaterialTheme.colorScheme.background
@@ -217,7 +205,7 @@ fun Launch(mark: Mark, onEnd: () -> Unit) {
         Alignment.Center,
     ) {
         Logo(
-            mark, ground,
+            ground,
             Modifier.size(200.dp).aspectRatio(1f).graphicsLayer {
                 scaleX = 1f + leave.value * 0.5f
                 scaleY = scaleX

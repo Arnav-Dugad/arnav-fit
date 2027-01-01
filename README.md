@@ -2,7 +2,7 @@
 
 Every healthy thing you do becomes a race with your friends.
 
-**Status: foundations (Phase 0).** The current build tests the riskiest parts on a real phone before the app is designed. See [PROGRESS.md](PROGRESS.md).
+**Status: foundations (Phase 0).** The current build tests the riskiest parts on a real phone. The design is ready and can be tried in the [gallery app](docs/GALLERY.md). See [PROGRESS.md](PROGRESS.md).
 
 ## Download
 

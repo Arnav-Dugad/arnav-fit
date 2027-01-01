@@ -1,5 +1,6 @@
 package com.arnavdugad.fit
 
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
 import com.arnavdugad.fit.core.account.Account
 import com.arnavdugad.fit.core.data.RouteRepository
 import com.arnavdugad.fit.core.designsystem.FitTheme
@@ -32,7 +34,7 @@ class MainActivity : ComponentActivity() {
     private var showPrivacy by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        installSplashScreen().setOnExitAnimationListener(::leave)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         showPrivacy = savedInstanceState == null && intent.asksForPrivacy()
@@ -48,5 +50,16 @@ class MainActivity : ComponentActivity() {
         if (intent.asksForPrivacy()) showPrivacy = true
     }
 
+    /** The app is drawn already. The logo finishes its line, at most half a second, and fades away over it. */
+    private fun leave(opening: SplashScreenViewProvider) {
+        val left = opening.iconAnimationStartMillis + opening.iconAnimationDurationMillis - System.currentTimeMillis()
+        val wait = if (opening.iconAnimationStartMillis > 0 && ValueAnimator.areAnimatorsEnabled()) left.coerceIn(0, opening.iconAnimationDurationMillis) else 0
+        opening.view.animate().alpha(0f).setStartDelay(wait).setDuration(FADE_MS).withEndAction(opening::remove).start()
+    }
+
     private fun Intent.asksForPrivacy() = action == Intent.ACTION_VIEW_PERMISSION_USAGE
+
+    private companion object {
+        const val FADE_MS = 180L
+    }
 }

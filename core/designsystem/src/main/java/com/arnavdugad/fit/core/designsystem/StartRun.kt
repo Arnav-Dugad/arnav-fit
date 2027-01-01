@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
@@ -68,6 +70,7 @@ import kotlin.math.sin
 
 private const val COUNT = 3
 private const val BEAT_MS = 820L
+private const val SETTLED_MS = 500L
 
 /** Where the start button is in its one continuous shape. Can be turned back at any point. */
 @Stable
@@ -132,6 +135,7 @@ class StartState {
 
 /**
  * The start button, which swells into a countdown and then opens into [map], all as one shape.
+ * [map] is made shortly after the page opens, so it must not use location before the run begins.
  * Place it over the whole screen; [lift] is how far the resting button's centre is above the
  * bottom edge. [panel] floats over the map and gets a way to stop.
  */
@@ -166,6 +170,12 @@ fun StartRun(
     val light = remember(dark) { RibbonLight(dark) }
     val ink = onRibbon(dark)
     var screen by remember { mutableStateOf(Size.Zero) }
+    // Making a map holds up the app for a moment. That happens while nothing moves, and not on the tap.
+    var ready by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SETTLED_MS)
+        ready = true
+    }
     val density = LocalDensity.current
     val rest = with(density) { Offset(screen.width / 2, screen.height - lift.toPx()) }
     val small = with(density) { BUTTON.toPx() / 2 }
@@ -189,8 +199,10 @@ fun StartRun(
                         shape = if (state.open.value >= 1f) RectangleShape else Blob(state, rest, small)
                     },
             ) {
-                // The map loads behind the countdown, so it is ready when the shape opens.
-                if (state.active) map()
+                if (ready || state.active) {
+                    // The Ribbon covers it until the shape opens. It is still drawn, because only then does it load.
+                    Box(Modifier.fillMaxSize().then(if (state.live) Modifier else Modifier.clearAndSetSemantics {})) { map() }
+                }
                 Box(
                     Modifier.fillMaxSize().graphicsLayer { alpha = (1f - state.open.value * 1.6f).coerceIn(0f, 1f) }.drawBehind {
                         val box = Blob.bounds(state, size, rest, small)

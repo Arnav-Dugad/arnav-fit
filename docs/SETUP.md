@@ -30,6 +30,6 @@ BF:D7:ED:3A:50:2E:24:77:DE:9F:76:54:46:CB:DD:79:61:65:89:55:D0:72:3A:86:6E:CB:8C
 1. Install [the latest APK](https://github.com/Arnav-Dugad/arnav-fit/releases/latest/download/arnav-fit.apk).
 2. **Glass over a moving map**: run both modes, with the phone at 120 Hz (Settings → Display → Motion smoothness → Adaptive).
 3. **Steps**: compare the number with Samsung Health.
-4. **Recording**: start it, lock the phone, and walk for 30 minutes.
+4. **Recording**: start it, lock the phone, and leave it by a window for 30 minutes. You do not have to walk.
 5. **Sign in and push**: sign in, then send a test message.
 6. In each test, tap **Copy result** and send the text. It contains no places.

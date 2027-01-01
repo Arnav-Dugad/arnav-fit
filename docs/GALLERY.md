@@ -4,4 +4,4 @@ A separate app that shows how Arnav Fit will look and move. It installs next to 
 - **Motion:** numbers, charts, touch and springs.
 - **Start:** the button that becomes a countdown and then the map.
 - **Parts:** everything screens are built from.
-- **Look:** three logos, twelve Ribbons, dark and light, and the smoothness check.
+- **Look:** the logo, twelve Ribbons, dark and light, and the smoothness check.

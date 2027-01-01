@@ -82,12 +82,14 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 | Part | Emulator | S23+ |
 |---|---|---|
-| Race track, a whole day | 60 fps, 0.4% late | |
-| Scrolling | 59 fps, 0.9% late | |
-| Start, with the map loading behind it | 8.2% late | |
-| Fold up | 5.0% late | |
+| Race track, a whole day | 60 fps, 0.4% late | 119.3 fps, 0.21% late: passed |
+| Scrolling | 59 fps, 0.9% late | 119.4 fps, 0% late: passed |
+| Start, with the map loading behind it | 8.2% late | 2.06% late: **not passed** |
+| Fold up | 5.0% late | 0% late: passed |
 
 Start and fold up rest between movements, so they have no frame rate. Their late frames are the ones to watch on the phone. Pass: 115 fps or more where there is one, and under 1% late.
+
+Start was late because the map was made on the tap. On the emulator that held up the app for 0.3 s. The map is now made while the button rests, half a second after the page opens. On the emulator, late frames went from 11.0% to 3.8% in a first run and 1.5% in a second. Not measured on the S23+ yet.
 
 ## Extra: start-up and size
 

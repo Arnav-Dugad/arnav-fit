@@ -44,6 +44,7 @@ Checked on 1 January 2027. Each item has a recommendation. "Decide" means it nee
 | 21 | Open-Meteo receives a location and is free only for non-commercial use. | Send coordinates rounded to about 10 km. Revisit if the app ever earns money. |
 | 22 | The segment "age group" ranking needs an age. | Upload a 10-year band, never a birth date. |
 | 23 | OpenFreeMap has no uptime promise. | The provider is one interface, `MapProvider`. |
+| 24 | The brief asks for outdoor sessions in Phases 0 and 3, and the owner decided not to test by walking. | A phone lying still proves that no second is lost. Simulated routes and emulator playback prove the measuring. How exact it is outdoors stays **unproven** until real recordings exist, and the docs say so. |
 
 ## Versions in use
 

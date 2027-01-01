@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/logo.py from the line in Logo.kt. Do not edit by hand. -->
+<resources>
+    <integer name="opening_ms">588</integer>
+</resources>

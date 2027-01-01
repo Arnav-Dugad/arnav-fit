@@ -2,6 +2,13 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.0.7
+
+- A new logo: one Ribbon folded into an A. It draws itself when the app opens.
+- Recordings also save steps and air pressure, and show a cleaned-up distance and climb.
+- The distance counts while you record, and survives the app being closed.
+- The recording test no longer needs a walk. Leave the phone by a window.
+
 ## 0.0.6
 
 - Recording keeps the phone awake enough to catch every second while the screen is off.

@@ -15,6 +15,7 @@ Native Android social fitness app. One line: every healthy thing you do becomes 
 - No placeholders, no "coming soon", no buttons that do nothing, no sample data in release builds.
 - Look up library versions and APIs in official sources. Many changed recently (Haze 2, Room 3, Navigation 3, MapLibre Compose).
 - After building a screen: run it, capture it with `adb exec-out screencap -p`, look at it, fix it. Check light, dark and font scale 1.5.
+- The owner does not test by walking or going outdoors. Never ask for it.
 - Report results as they are. An emulator number is never a phone number.
 - The repo is public. Never commit keys, `google-services.json`, `.dev.vars`, tokens or personal places.
 
@@ -51,6 +52,7 @@ The PC has 16 GB. Do not run a full build and the emulator at the same time.
 | `feature:lab` | Phase 0 experiments. Delete when their answers are in |
 | `feature:update` | In-app updater, `github` flavour only |
 | `backend` | Cloudflare Worker: Hono, D1, Zod |
+| `scripts/logo.py` | Makes the icon and the opening from the line in `Logo.kt` |
 | `build-logic` | `fit.*` convention plugins. New module = one short build file |
 
 Modules are created when they get real code, never empty.

@@ -20,7 +20,7 @@ Climbing is counted from each valley to the next top, once the change is larger 
 
 ## Results
 
-The target is under 2% error. These are **simulated** routes with a known length and slowly wandering GPS errors, 20 different ones each. They show that the method works. They do not show how good it is on a real phone: that needs real recordings on routes of known length, which is part of Phase 3.
+The target is under 2% error. These are **simulated** routes with a known length and slowly wandering GPS errors, 20 different ones each. They show that the method works. They do not show how good it is on a real phone outdoors. That is not proven, and the owner does not test by walking (`docs/REVIEW.md`, 24).
 
 | Route | Worst error |
 |---|---|
