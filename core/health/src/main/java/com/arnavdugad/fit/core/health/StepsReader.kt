@@ -1,12 +1,6 @@
 package com.arnavdugad.fit.core.health
 
 import android.content.Context
-import android.health.connect.DeviceDataSource
-import android.health.connect.HealthConnectException
-import android.health.connect.HealthConnectManager
-import android.os.Build
-import android.os.OutcomeReceiver
-import android.os.ext.SdkExtensions
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.StepsRecord
@@ -15,13 +9,11 @@ import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.suspendCancellableCoroutine
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
-import kotlin.coroutines.resume
 
 /** Today's steps. [total] is already free of double counting; the parts are for checking it. */
 data class StepsToday(
@@ -36,11 +28,7 @@ data class StepsPart(val app: String?, val byHour: Map<Int, Long>) {
     val steps: Long get() = byHour.values.sum()
 }
 
-/** The phone's own counter before June 2026. It still holds the older days. */
-private const val OLD_PHONE_SOURCE = "android"
-private const val DEVICE_SOURCE_EXTENSION = 22
-
-class StepsReader @Inject constructor(@ApplicationContext private val context: Context) {
+class StepsReader @Inject constructor(@ApplicationContext private val context: Context, private val thisPhone: PhoneSource) {
     val permission: String = HealthPermission.getReadPermission(StepsRecord::class)
 
     val isAvailable: Boolean get() = HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
@@ -53,9 +41,7 @@ class StepsReader @Inject constructor(@ApplicationContext private val context: C
         val started = System.nanoTime()
         val range = TimeRangeFilter.between(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant(), Instant.now())
         val all = client.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), range))
-        // Newer phone steps are filed under a name that is different for every app and device. Ask
-        // for the name; never store or hard-code it.
-        val phone = setOfNotNull(phoneSource(), OLD_PHONE_SOURCE)
+        val phone = thisPhone.names()
         // Where sources overlap, Health Connect keeps only the one the person ranked highest, so one
         // source alone can be higher than the total. Each is read alone to make that visible.
         val parts = (all.dataOrigins.map { it.packageName } + phone).distinct().map { source ->
@@ -75,18 +61,4 @@ class StepsReader @Inject constructor(@ApplicationContext private val context: C
         ).groupingBy { it.startTime.atZone(ZoneId.systemDefault()).hour }
             .fold(0L) { sum, slice -> sum + (slice.result[StepsRecord.COUNT_TOTAL] ?: 0L) }
             .filterValues { it > 0 }
-
-    private suspend fun phoneSource(): String? {
-        if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) < DEVICE_SOURCE_EXTENSION) return null
-        val manager = context.getSystemService(HealthConnectManager::class.java) ?: return null
-        return suspendCancellableCoroutine { waiting ->
-            manager.getCurrentDeviceDataSource(
-                context.mainExecutor,
-                object : OutcomeReceiver<DeviceDataSource, HealthConnectException> {
-                    override fun onResult(result: DeviceDataSource) = waiting.resume(result.deviceDataOrigin.packageName)
-                    override fun onError(error: HealthConnectException) = waiting.resume(null)
-                },
-            )
-        }
-    }
 }

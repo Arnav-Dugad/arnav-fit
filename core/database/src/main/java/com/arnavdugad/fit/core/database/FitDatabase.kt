@@ -1,6 +1,7 @@
 package com.arnavdugad.fit.core.database
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Database
@@ -11,6 +12,7 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Query
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.room3.Upsert
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -92,9 +94,44 @@ interface RecordingDao {
     suspend fun lastFixAt(id: Long): Long?
 }
 
-@Database(entities = [RecordingEntity::class, FixEntity::class], version = 1)
+/** One metric on one day, as last read from Health Connect. It can always be read again. */
+@Entity(tableName = "day", primaryKeys = ["metric", "date"])
+data class DayEntity(
+    val metric: String,
+    /** Days since 1970, which sorts and compares without parsing. */
+    val date: Long,
+    val total: Double,
+    /** The running total at the end of each quarter hour, rounded and separated by commas. */
+    val reached: String,
+    val readAtMs: Long,
+)
+
+@Dao
+interface DayDao {
+    @Upsert
+    suspend fun save(days: List<DayEntity>)
+
+    @Query("SELECT * FROM day WHERE metric = :metric AND date >= :from ORDER BY date")
+    fun since(metric: String, from: Long): Flow<List<DayEntity>>
+
+    /** When each stored day was read, to know which ones are final. */
+    @Query("SELECT date, readAtMs FROM day WHERE metric = :metric AND date >= :from")
+    suspend fun readTimes(metric: String, from: Long): List<DayReadTime>
+
+    @Query("DELETE FROM day")
+    suspend fun clear()
+}
+
+data class DayReadTime(val date: Long, val readAtMs: Long)
+
+@Database(
+    entities = [RecordingEntity::class, FixEntity::class, DayEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class FitDatabase : RoomDatabase() {
     abstract fun recordings(): RecordingDao
+    abstract fun days(): DayDao
 }
 
 @Module
@@ -107,4 +144,7 @@ internal object DatabaseModule {
 
     @Provides
     fun recordings(database: FitDatabase): RecordingDao = database.recordings()
+
+    @Provides
+    fun days(database: FitDatabase): DayDao = database.days()
 }

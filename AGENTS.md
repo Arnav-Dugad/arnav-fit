@@ -42,6 +42,7 @@ The PC has 16 GB. Do not run a full build and the emulator at the same time.
 | `gallery` | The design system by itself, as its own app. Made-up data and inline text are allowed here only |
 | `core:account` | Google sign-in, push registration, our server. Hidden when `app/google-services.json` is missing |
 | `core:model` | Pure Kotlin logic, no Android |
+| `core:data` | Joins storage and Health Connect. Screens read days and choices from here only |
 | `core:designsystem` | Theme, type, Squircle, Ribbon, icons, components |
 | `core:database` | Room 3. Source of truth for the UI |
 | `core:health` | Health Connect |
