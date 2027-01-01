@@ -46,6 +46,11 @@ android {
             ndk.abiFilters += "x86_64"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
+            // A profile has to name the code as we wrote it. See scripts/profile.ps1.
+            if (providers.gradleProperty("arnavfit.profile").isPresent) {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
         }
     }
     flavorDimensions += "store"

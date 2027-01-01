@@ -72,6 +72,9 @@ private const val COUNT = 3
 private const val BEAT_MS = 820L
 private const val SETTLED_MS = 500L
 
+/** By then the map has drawn its first picture, and it does not have to be drawn under the Ribbon any more. */
+private const val LOADED_MS = 2_500L
+
 /** Where the start button is in its one continuous shape. Can be turned back at any point. */
 @Stable
 class StartState {
@@ -172,9 +175,12 @@ fun StartRun(
     var screen by remember { mutableStateOf(Size.Zero) }
     // Making a map holds up the app for a moment. That happens while nothing moves, and not on the tap.
     var ready by remember { mutableStateOf(false) }
+    var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(SETTLED_MS)
         ready = true
+        delay(LOADED_MS)
+        loaded = true
     }
     val density = LocalDensity.current
     val rest = with(density) { Offset(screen.width / 2, screen.height - lift.toPx()) }
@@ -200,8 +206,9 @@ fun StartRun(
                     },
             ) {
                 if (ready || state.active) {
-                    // The Ribbon covers it until the shape opens. It is still drawn, because only then does it load.
-                    Box(Modifier.fillMaxSize().then(if (state.live) Modifier else Modifier.clearAndSetSemantics {})) { map() }
+                    // The Ribbon covers it until the shape opens. Until it has loaded it is drawn all the same, or it would not load.
+                    val seen = Modifier.graphicsLayer { alpha = if (state.live || state.open.value > 0f || !loaded) 1f else 0f }
+                    Box(Modifier.fillMaxSize().then(seen).then(if (state.live) Modifier else Modifier.clearAndSetSemantics {})) { map() }
                 }
                 Box(
                     Modifier.fillMaxSize().graphicsLayer { alpha = (1f - state.open.value * 1.6f).coerceIn(0f, 1f) }.drawBehind {

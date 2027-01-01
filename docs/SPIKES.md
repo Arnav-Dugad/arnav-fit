@@ -80,20 +80,21 @@ Emulator: Android 17 (API 37.0), x86_64, 60 Hz, on a Windows 11 PC. Debug build 
 
 *Does the whole look run at full speed?* The gallery drives itself and counts frames. Shrunk release build, emulator at 60 Hz:
 
-| Part | Emulator | S23+ |
-|---|---|---|
-| Race track, a whole day | 60 fps, 0.4% late | 119.3 fps, 0.21% late: passed |
-| Scrolling | 59 fps, 0.9% late | 119.4 fps, 0% late: passed |
-| Start, with the map loading behind it | 8.2% late | 2.06% late: **not passed** |
-| Fold up | 5.0% late | 0% late: passed |
+| Part | Emulator | S23+, look-1 | S23+, look-2 |
+|---|---|---|---|
+| Race track, a whole day | 60 fps, 0.4% late | 119.3 fps, 0.21% late | 119.3 fps, 0.10% late: passed |
+| Scrolling | 59 fps, 0.9% late | 119.4 fps, 0% late | 118.7 fps, 0.60% late: passed |
+| Start, with the map loading behind it | 8.2% late | 2.06% late | 3.19% late: **not passed** |
+| Fold up | 5.0% late | 0% late | 0% late: passed |
 
 Start and fold up rest between movements, so they have no frame rate. Their late frames are the ones to watch on the phone. Pass: 115 fps or more where there is one, and under 1% late.
 
-Start was late because the map was made on the tap. On the emulator that held up the app for 0.3 s. The map is now made while the button rests, half a second after the page opens. On the emulator, late frames went from 11.0% to 3.8% in a first run and 1.5% in a second. Not measured on the S23+ yet.
+Start was late because the map was made on the tap. On the emulator that held up the app for 0.3 s. The map is now made while the button rests, half a second after the page opens. On the emulator, late frames went from 11.0% to 3.8% in a first run and 1.5% in a second. **On the S23+ it did not help: 3.19% late.** So that was not the cause there. From look-3 on, the map is not drawn while the Ribbon still covers it, and the report says at which moment each late frame came. It also showed that the check itself counted one frame from before the tap: the map being made while nothing moves. Look-3 leaves that frame out, so its number is not directly comparable.
 
 ## Extra: start-up and size
 
-- Cold start in the release-type build on the emulator: 1.2 to 1.5 s over three runs, without a Baseline Profile. The target is under 1 s on the S23+.
+- Cold start of Phase 2 on the emulator: 1.06 to 1.64 s with nothing compiled, 0.75 to 0.94 s with the Baseline Profile (six and eight starts). The target is under 1 s on the S23+, not measured there yet.
+- Android applies the profile a while after an install from GitHub, usually overnight while charging. The very first start does not have it.
 - Release APK: 22 MB.
 
 ## Extra: the in-app updater

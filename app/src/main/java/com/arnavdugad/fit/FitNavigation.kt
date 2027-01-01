@@ -152,7 +152,7 @@ private fun FitNavigation(parts: Parts, ribbon: RibbonKind, showPrivacy: Boolean
                     }
                     entry<MetricDetail>(metadata = calm) { Morphing { DetailScreen(Metric.of(it.metric) ?: Metric.Steps, parts.today, back) } }
                     entry<You>(metadata = calm) {
-                        Morphing { YouScreen(parts.you, youScroll, rememberAllow(parts.today::refresh), { open(YourRibbon) }) { Links(parts, open) } }
+                        Morphing { YouScreen(parts.you, youScroll, rememberAllow(onDone = parts.today::refresh), { open(YourRibbon) }) { Links(parts, open) } }
                     }
                     entry<YourRibbon>(metadata = calm) { Morphing { RibbonScreen(parts.you, ribbon, back) } }
                     entry<WidgetList> { WidgetsScreen(parts.today, back) }

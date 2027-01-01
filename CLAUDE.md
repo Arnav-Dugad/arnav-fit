@@ -11,7 +11,7 @@ Native Android social fitness app. One line: every healthy thing you do becomes 
 ## How to work
 
 - One phase at a time. Finish its "Done when" list, commit, stop, show the owner. Never start the next phase unasked.
-- **No feature screens until the owner approves the Phase 1 look.**
+- The owner approved the look (look-2). Build screens from `core:designsystem`.
 - No placeholders, no "coming soon", no buttons that do nothing, no sample data in release builds.
 - Look up library versions and APIs in official sources. Many changed recently (Haze 2, Room 3, Navigation 3, MapLibre Compose).
 - After building a screen: run it, capture it with `adb exec-out screencap -p`, look at it, fix it. Check light, dark and font scale 1.5.
@@ -29,6 +29,7 @@ Gradle needs JDK 17 to launch: `$env:JAVA_HOME = "$env:USERPROFILE\.jdks\jdk-17.
 .\gradlew.bat :app:lintGithubDebug :app:lintPlayDebug  # lint, warnings are errors
 .\gradlew.bat :app:assembleGithubRelease :app:bundlePlayRelease
 .\gradlew.bat :benchmark:connectedGithubBenchmarkAndroidTest   # phone connected
+.\scripts\profile.ps1 -Build   # then start the emulator and run it without -Build: start-up profile
 cd backend; npm run typecheck; npm test; npx wrangler dev
 & "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd arnavfit37
 ```
@@ -49,7 +50,9 @@ The PC has 16 GB. Do not run a full build and the emulator at the same time.
 | `core:health` | Health Connect |
 | `core:location` | Recording service |
 | `core:map` | MapLibre behind `MapProvider` |
-| `feature:lab` | Phase 0 experiments. Delete when their answers are in |
+| `feature:today` | Welcome, Today, a metric's page, the two widgets |
+| `feature:you` | You, your Ribbon, settings |
+| `feature:lab` | Phase 0 experiments, under You. Delete when their answers are in |
 | `feature:update` | In-app updater, `github` flavour only |
 | `backend` | Cloudflare Worker: Hono, D1, Zod |
 | `scripts/logo.py` | Makes the icon and the opening from the line in `Logo.kt` |
@@ -81,6 +84,7 @@ Modules are created when they get real code, never empty.
 The gallery: raise `arnavfit.look` in `gradle.properties`, then tag `look-N`. It becomes a pre-release, which the updater never sees.
 
 The app reads `releases/latest/download/update.json`, so a release without that file stops all updates.
+Steps on an empty emulator: run `MadeUpDays` in `core:health` (command in the file). It deletes its own older records first. Emulator only.
 Test sign-in on the emulator: `-Parnavfit.testAnonymous=true` (debug and benchmark builds only).
 Test updates locally: `scripts/release-files.mjs` with `--url`, a local web server, `adb reverse tcp:PORT tcp:PORT`, and
 `-Parnavfit.testUpdateUrl=http://localhost:PORT/update.json`. Not `10.0.2.2`: Android 17 blocks local network addresses.

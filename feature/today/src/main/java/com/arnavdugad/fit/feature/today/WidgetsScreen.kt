@@ -1,6 +1,5 @@
 package com.arnavdugad.fit.feature.today
 
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,11 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.arnavdugad.fit.core.designsystem.LocalDark
 import com.arnavdugad.fit.core.designsystem.Page
 import com.arnavdugad.fit.core.designsystem.Quiet
@@ -69,23 +66,21 @@ private fun Offer(widgets: Widgets, widget: Widget) = Column(Modifier.padding(to
 /** Reading steps while the app is closed is its own permission, and only widgets need it. */
 @Composable
 private fun Background(model: TodayModel) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var allowed by remember { mutableStateOf<Boolean?>(null) }
-    var refused by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { allowed = model.isAllowedInBackground() }
-    val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        refused = DailyReader.BACKGROUND !in granted
-        scope.launch { allowed = model.isAllowedInBackground() }
+    val look: () -> Unit = { scope.launch { allowed = model.isAllowedInBackground() } }
+    // Also after coming back from Health Connect's own page.
+    LifecycleResumeEffect(Unit) {
+        look()
+        onPauseOrDispose { }
     }
+    val allow = rememberAllow(setOf(DailyReader.BACKGROUND), look)
     val now = allowed ?: return
     SolidCard(Modifier.padding(top = 8.dp)) {
         Text(stringResource(R.string.widget_fresh), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         Quiet(stringResource(if (now) R.string.widget_fresh_on else R.string.widget_fresh_off))
         if (!now) {
-            SoftButton(stringResource(R.string.today_allow), {
-                if (refused) context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) else ask.launch(setOf(DailyReader.BACKGROUND))
-            }, Modifier.padding(top = 8.dp))
+            SoftButton(stringResource(R.string.today_allow), allow, Modifier.padding(top = 8.dp))
         }
     }
 }

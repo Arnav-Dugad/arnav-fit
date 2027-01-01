@@ -20,7 +20,7 @@ import java.time.ZoneId
 import kotlin.random.Random
 
 /**
- * Not a test: fills an emulator with thirty made-up days, so that Today has something to show.
+ * Not a test: fills an emulator with thirty made-up days, so that Today has something to show. `-e seed 2` makes others.
  * `adb shell am instrument -w -e class com.arnavdugad.fit.core.health.MadeUpDays -e days yes
  * com.arnavdugad.fit.core.health.test/androidx.test.runner.AndroidJUnitRunner`
  */
@@ -32,7 +32,7 @@ class MadeUpDays {
         val client = HealthConnectClient.getOrCreate(InstrumentationRegistry.getInstrumentation().targetContext)
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
-        val random = Random(SEED)
+        val random = Random(InstrumentationRegistry.getArguments().getString("seed")?.toInt() ?: SEED)
         val everything = TimeRangeFilter.between(LocalDate.now().minusDays(DAYS).atStartOfDay(zone).toInstant(), now)
         listOf(StepsRecord::class, DistanceRecord::class, FloorsClimbedRecord::class).forEach { client.deleteRecords(it, everything) }
         for (ago in 0 until DAYS) {

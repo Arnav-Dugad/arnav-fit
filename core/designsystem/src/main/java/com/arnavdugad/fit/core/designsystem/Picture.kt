@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.text.EmojiSupportMatch
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -32,6 +34,12 @@ import kotlin.math.sqrt
 private const val MOST_PIXELS = 700_000f
 
 private val Readable = 10.dp
+
+/**
+ * Pictures are drawn off the main thread. Compose's emoji check keeps one state for the whole app, and a screen
+ * that starts while this thread creates it crashes. Without emoji there is no check.
+ */
+private val NoEmoji = TextStyle(platformStyle = PlatformTextStyle(emojiSupportMatch = EmojiSupportMatch.None))
 
 /** Draws in the app's own look where Compose cannot run, such as in a widget. */
 class Pictures(context: Context) {
@@ -58,7 +66,7 @@ class PictureScope internal constructor(draw: DrawScope, private val measurer: T
 
     /** Text that gets smaller until it fits into [width] and one line. */
     fun fitted(text: String, style: TextStyle, width: Float): TextLayoutResult {
-        var size = style
+        var size = style.merge(NoEmoji)
         while (true) {
             val laid = measurer.measure(text, size, maxLines = 1, softWrap = false)
             if (laid.size.width <= width || size.fontSize.value < SMALLEST) return laid
@@ -68,7 +76,7 @@ class PictureScope internal constructor(draw: DrawScope, private val measurer: T
     }
 
     fun text(text: String, style: TextStyle, width: Float, lines: Int = 1): TextLayoutResult =
-        measurer.measure(text, style, TextOverflow.Ellipsis, maxLines = lines, constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)))
+        measurer.measure(text, style.merge(NoEmoji), TextOverflow.Ellipsis, maxLines = lines, constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)))
 
     /** Puts text at the side where reading starts, in a strip that begins at [left] and is [width] wide. */
     fun place(text: TextLayoutResult, color: Color, left: Float, width: Float, top: Float) {
@@ -80,7 +88,7 @@ class PictureScope internal constructor(draw: DrawScope, private val measurer: T
     fun track(day: RaceDay, racers: List<Racer>, me: Int, topLeft: Offset, area: Size) {
         // The lanes share the height: three straights, and room between them.
         val lane = (area.height / (racers.size * 3 + 7)).coerceAtMost(13.dp.toPx())
-        val style = InitialStyle.copy(fontSize = (lane * 0.77f).toSp(), lineHeight = (lane * 0.77f).toSp(), color = onRibbon(dark))
+        val style = InitialStyle.copy(fontSize = (lane * 0.77f).toSp(), lineHeight = (lane * 0.77f).toSp(), color = onRibbon(dark)).merge(NoEmoji)
         val marks = if (lane >= Readable.toPx()) racers.map { measurer.measure(it.mark, style) } else null
         inset(topLeft.x, topLeft.y, size.width - topLeft.x - area.width, size.height - topLeft.y - area.height) {
             val along = racers.map { Brush.verticalGradient(listOf(it.ribbon.end, it.ribbon.start)) }

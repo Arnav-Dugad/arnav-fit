@@ -2,6 +2,16 @@
 
 Each release's list is shown in the app's "What's new", so write for people, not for developers.
 
+## 0.1.0
+
+- Today is here. Race along the day against yesterday, your usual day and your best day.
+- Drag along the track to see where everyone was at any time.
+- Steps, distance and floors each have a page with the day, week, month and year, and a goal you can change.
+- A streak that forgives rest days.
+- Two widgets for your home screen: the race and your streak.
+- Choose your Ribbon, rest days and units under You.
+- No account needed. Your steps stay on this phone.
+
 ## 0.0.7
 
 - A new logo: one Ribbon folded into an A. It draws itself when the app opens.

@@ -31,7 +31,10 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** One part of the check. [fps] is null where the picture rests now and then, because resting draws no frames. */
-class Measured(val name: String, val stats: FrameStats, val fps: Double?, val screenHz: Int)
+class Measured(val name: String, val stats: FrameStats, val fps: Double?, val screenHz: Int, val late: List<LateFrame>)
+
+/** A frame that missed its deadline: when, counted from the start of its part, and the step that took longest. */
+class LateFrame(val atMs: Long, val tookMs: Double, val step: String, val stepMs: Double)
 
 @Composable
 fun FrameFacts(result: List<Measured>) {
@@ -64,6 +67,9 @@ fun List<Measured>.report(activity: Activity): String {
             it.fps?.let { fps -> "%.1f".format(Locale.ROOT, fps) } ?: "none", it.stats.frames, it.stats.missedShare * 100,
             it.stats.p50Ms, it.stats.p95Ms, it.stats.p99Ms, it.stats.deadlineMs, it.screenHz,
         )
+    } + filter { it.late.isNotEmpty() }.map { part ->
+        val frames = part.late.take(MOST_LATE).joinToString(" ") { String.format(Locale.ROOT, "%dms:%.0f(%s %.0f)", it.atMs, it.tookMs, it.step, it.stepMs) }
+        "late ${part.name.lowercase(Locale.ROOT).replace(' ', '-')}: $frames"
     }
     return (listOf("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, saver $saver") + lines).joinToString("\n")
 }
@@ -95,19 +101,41 @@ suspend fun Stage.check(activity: Activity, haptics: Haptics) {
     }
 }
 
+private const val MOST_LATE = 24
 private const val SETTLE_MS = 700L
 private const val SCROLL = 2_600f
 private const val SCROLL_MS = 1_400
 
+private const val NANOS = 1_000_000L
+
+private val Steps = listOf(
+    "wait" to FrameMetrics.UNKNOWN_DELAY_DURATION,
+    "input" to FrameMetrics.INPUT_HANDLING_DURATION,
+    "animation" to FrameMetrics.ANIMATION_DURATION,
+    "layout" to FrameMetrics.LAYOUT_MEASURE_DURATION,
+    "draw" to FrameMetrics.DRAW_DURATION,
+    "sync" to FrameMetrics.SYNC_DURATION,
+    "commands" to FrameMetrics.COMMAND_ISSUE_DURATION,
+    "swap" to FrameMetrics.SWAP_BUFFERS_DURATION,
+    "gpu" to FrameMetrics.GPU_DURATION,
+)
+
 private suspend fun measure(activity: Activity, name: String, rests: Boolean, block: suspend () -> Unit): Measured? {
     val durations = ArrayList<Long>(2048)
     val deadlines = ArrayList<Long>(2048)
+    val late = ArrayList<LateFrame>()
+    val started = System.nanoTime()
     val listener = Window.OnFrameMetricsAvailableListener { _, frame, _ ->
+        // A frame from before this part is only reported now. It belongs to the page opening.
+        if (frame.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP) < started) return@OnFrameMetricsAvailableListener
         durations += frame.getMetric(FrameMetrics.TOTAL_DURATION)
         deadlines += frame.getMetric(FrameMetrics.DEADLINE)
+        if (durations.last() > deadlines.last()) {
+            val (step, took) = Steps.map { (name, metric) -> name to frame.getMetric(metric) }.maxBy { it.second }
+            late += LateFrame((frame.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP) - started) / NANOS, durations.last() / 1e6, step, took / 1e6)
+        }
     }
     activity.window.addOnFrameMetricsAvailableListener(listener, Handler(Looper.getMainLooper()))
-    val started = System.nanoTime()
     try {
         block()
     } finally {
@@ -115,5 +143,5 @@ private suspend fun measure(activity: Activity, name: String, rests: Boolean, bl
     }
     val seconds = (System.nanoTime() - started) / 1e9
     return frameStats(durations.toLongArray(), deadlines.toLongArray())
-        ?.let { Measured(name, it, if (rests) null else it.frames / seconds, activity.display.refreshRate.roundToInt()) }
+        ?.let { Measured(name, it, if (rests) null else it.frames / seconds, activity.display.refreshRate.roundToInt(), late) }
 }

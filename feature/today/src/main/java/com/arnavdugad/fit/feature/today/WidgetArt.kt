@@ -76,7 +76,8 @@ internal class WidgetArt(private val context: Context, private val now: Today?, 
         val title = text(age, type.labelMedium, words)
         val number = fitted(text.amount(Metric.Steps, now.track.amount(0, 1f)).number, NumberStyle.copy(fontSize = 40.sp, lineHeight = 44.sp), words)
         val next = text(catching(resources, now.chase, text, now.date).title, type.labelLarge, words, lines = if (beside) 4 else 2)
-        val withNext = beside || size.height > 200.dp.toPx()
+        // In a small widget the track needs the room more than the words do.
+        val withNext = beside || size.height - title.size.height - number.size.height - next.size.height - edge * 2 > 120.dp.toPx()
         val tall = title.size.height + number.size.height + if (withNext) next.size.height + 4.dp.toPx() else 0f
         var y = if (beside) ((size.height - tall) / 2).coerceAtLeast(edge / 2) else edge * 0.8f
         place(title, colors.onSurfaceVariant, left, words, y)
@@ -85,7 +86,7 @@ internal class WidgetArt(private val context: Context, private val now: Today?, 
         y += number.size.height + 4.dp.toPx()
         if (withNext) {
             place(next, colors.onSurface, left, words, y)
-            y += next.size.height
+            y += next.size.height + 6.dp.toPx()
         }
         val gap = 8.dp.toPx()
         if (beside) {

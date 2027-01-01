@@ -2,7 +2,23 @@
 
 Updated 1 January 2027.
 
-## Now: Phase 1, design system and motion lab
+## Now: Phase 2, Today
+
+Built and released as 0.1.0. Waiting for the owner to look at it. Phase 3 starts only when the owner says so.
+
+- [x] Welcome in two steps: pick a Ribbon, allow steps
+- [x] Today: the track against yesterday, the usual day, the best day and the same weekday, with who is next
+- [x] Steps, distance and floors: a page each with day, week, month, year, and a goal
+- [x] You: Ribbon, rest days, a day off, units, access, privacy
+- [x] Two widgets, race and streak. Read new steps every 30 minutes if allowed
+- [x] Baseline and Startup Profiles (`scripts/profile.ps1`)
+- [x] Checked on the emulator: dark, light, 1.5x text, Arabic, wide screen, animations off, access refused twice, no data, update from 0.0.7
+- [ ] Start-up time on the S23+: target under 1 s, not measured yet
+- [ ] TalkBack was checked by its labels only, not by listening to it
+
+The parts below the screens: daily metrics from Health Connect, the race, goals and streaks, choices, and the recording engine for Phase 3 (`docs/RECORDING.md`, simulated only, not proven outdoors).
+
+## Phase 1, design system and motion lab
 
 The owner said to go on, on 1 January 2027. One recording test from Phase 0 is still open. Nobody walks or runs for a test: see `docs/REVIEW.md`, 24.
 
@@ -11,9 +27,9 @@ The owner said to go on, on 1 January 2027. One recording test from Phase 0 is s
 - [x] The gallery app, with moments 2, 3, 4, 11, 12 and 13
 - [x] Checked on the emulator: dark, light, 1.5x text, long names, right to left, animations off
 - [x] Smoothness on the S23+: the race track, scrolling and folding up pass. Start had 2.06% late, over the 1% limit
-- [ ] Start: the cause is fixed (making the map held up the tap). Measure again on the S23+ with look-2
+- [ ] Start: 3.19% late on the S23+ with look-2, still over 1%. Look-3 says at which moment each late frame comes. Needs one more smoothness check on the S23+
 - [x] Logo chosen: Fold. Launcher, themed icon and animated opening are in the app
-- [ ] **Owner:** approve the look. No feature screens before that
+- [x] The owner approved the look on 1 January 2027
 
 ## Phase 0, foundations and risk tests
 
@@ -33,22 +49,9 @@ The owner said to go on, on 1 January 2027. One recording test from Phase 0 is s
 - [x] Steps: the daily total is right, hours come from the phone's own counter
 - [ ] Close Phase 0 when the recording test passes
 
-## Next: Phase 2, Today
-
-No screens before the owner approves the look. The owner asked for work to go on meanwhile, so the parts below them are being built:
-
-- [x] Daily metrics: read from Health Connect, stored on the phone, 29 days of history
-- [x] The race against your past self, goal, streak and trend, and one Today state that joins them (`TodayRepository`)
-- [x] Choices: goals, rest days, Ribbon, units
-- [x] The recording engine for Phase 3: raw points to a trusted route, splits, climb, privacy zones, GPX (`docs/RECORDING.md`). Simulated only, not proven outdoors
-- [x] Recordings also save steps and air pressure, and are measured by the engine, live and afterwards (`RouteRepository`). Checked on the emulator, killed halfway
-- [x] The numbers behind the detail charts: day, week, month and year
-- [ ] Onboarding, Today, metric detail and widgets
-
 ## Known issues
 
 - Firebase still allows sign-in without a name, which the emulator test needs. Turn it off before Phase 4.
 - At 1.5x text, MapLibre's own attribution line is cut short. Phase 3 brings our own map style and control.
 - Hilt 2.61 cannot read Kotlin 2.5 metadata by itself. `fit.hilt` pins a newer reader. Remove the pin when Hilt catches up.
 - Coil, Ktor in a shared `core:network` and H3 are not added until something uses them.
-- Baseline and Startup Profiles come with the first real screens. The start-up benchmark is ready.

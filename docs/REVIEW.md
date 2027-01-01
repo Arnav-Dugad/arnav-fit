@@ -45,6 +45,9 @@ Checked on 1 January 2027. Each item has a recommendation. "Decide" means it nee
 | 22 | The segment "age group" ranking needs an age. | Upload a 10-year band, never a birth date. |
 | 23 | OpenFreeMap has no uptime promise. | The provider is one interface, `MapProvider`. |
 | 24 | The brief asks for outdoor sessions in Phases 0 and 3, and the owner decided not to test by walking. | A phone lying still proves that no second is lost. Simulated routes and emulator playback prove the measuring. How exact it is outdoors stays **unproven** until real recordings exist, and the docs say so. |
+| 25 | After two refusals Android no longer asks for health access, and it keeps the page with an app's switches for system apps. | The app opens Health Connect's first page instead, where the switches are one tap away. |
+| 26 | The brief asks for Glance widgets refreshed by WorkManager. Our widgets are one drawn Ribbon each, which Glance can only show as a picture. | Plain widgets that draw with the app's own track code, and Android's own 30-minute refresh. Fewer parts, same result. |
+| 27 | A widget can only read steps while the app is closed with a second permission, "access in the background". | Asked for on the widgets page only, when somebody wants a widget. Without it, widgets update when the app is opened. |
 
 ## Versions in use
 

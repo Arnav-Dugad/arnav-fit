@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +50,7 @@ import com.arnavdugad.fit.core.designsystem.ToggleRow
 import com.arnavdugad.fit.core.designsystem.morph
 import com.arnavdugad.fit.core.designsystem.rememberHaptics
 import com.arnavdugad.fit.core.designsystem.usesMiles
+import com.arnavdugad.fit.core.health.openHealthAccess
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -98,7 +98,7 @@ private fun Health(access: Access?, allow: () -> Unit) {
         Access.Missing -> stringResource(R.string.health_missing)
     }
     val open = {
-        if (access == Access.Allowed) context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) else allow()
+        if (access == Access.Allowed) context.openHealthAccess() else allow()
     }
     LinkRow(stringResource(R.string.health), hint, if (access == null || access == Access.Missing) null else open)
 }

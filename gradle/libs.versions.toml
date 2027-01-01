@@ -47,6 +47,7 @@ androidx-datastore = { module = "androidx.datastore:datastore-preferences", vers
 androidx-work = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-health-connect = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+androidx-emoji2 = { module = "androidx.emoji2:emoji2", version = "1.7.0" }
 androidx-benchmark-macro = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }

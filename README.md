@@ -2,7 +2,7 @@
 
 Every healthy thing you do becomes a race with your friends.
 
-**Status: foundations (Phase 0).** The current build tests the riskiest parts on a real phone. The design is ready and can be tried in the [gallery app](docs/GALLERY.md). See [PROGRESS.md](PROGRESS.md).
+**Status: Today (Phase 2).** You race along the day against your own past: yesterday, your usual day and your best day. It needs no account and no friends. Recording, friends and contests come next: see [PROGRESS.md](PROGRESS.md). The design can be tried by itself in the [gallery app](docs/GALLERY.md).
 
 ## Download
 
@@ -16,11 +16,12 @@ Always the newest version. Needs Android 16 or newer. On a computer, scan this w
 2. Tap **Install**.
 3. That's the last time you need this page. The app finds its own updates.
 
-To have updates install by themselves, open the app, tap the version number and choose **Automatic**.
+To have updates install by themselves, open **You**, tap the version number and choose **Automatic**.
 
 <p>
-<img src="docs/images/home.webp" width="230" alt="Home screen with three tests">
-<img src="docs/images/map.webp" width="230" alt="Blurred panel over a live map">
+<img src="docs/images/today.webp" width="230" alt="Today: your Ribbon races yesterday, your usual day and your best day">
+<img src="docs/images/detail.webp" width="230" alt="Steps this week, with the daily goal as a dotted line">
+<img src="docs/images/widgets.webp" width="230" alt="Home screen with the race and streak widgets">
 </p>
 
 ## Updates
@@ -43,7 +44,7 @@ cd backend; npm ci; npm test               # server
 
 ## Privacy
 
-Health data and routes stay on your phone. Nothing is uploaded by this build.
+Health data and routes stay on your phone. Signing in is optional: Google's Firebase then keeps your name, email and photo address, and our server keeps an ID for your phone so it can send messages.
 
 ## Credits
 

@@ -1,6 +1,5 @@
 package com.arnavdugad.fit.feature.today
 
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -28,19 +27,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,7 +60,6 @@ import com.arnavdugad.fit.core.designsystem.StatusVeil
 import com.arnavdugad.fit.core.designsystem.StringRefresh
 import com.arnavdugad.fit.core.designsystem.morph
 import com.arnavdugad.fit.core.designsystem.usesMiles
-import com.arnavdugad.fit.core.health.DailyReader
 import com.arnavdugad.fit.core.model.Chase
 import com.arnavdugad.fit.core.model.Metric
 import com.arnavdugad.fit.core.model.MetricNow
@@ -83,7 +77,7 @@ fun TodayScreen(model: TodayModel, scroll: ScrollState, onMetric: (Metric) -> Un
     val state by model.state.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(owner) { owner.repeatOnLifecycle(Lifecycle.State.RESUMED) { model.watch() } }
-    val allow = rememberAllow(model::refresh)
+    val allow = rememberAllow(onDone = model::refresh)
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), Alignment.TopCenter) {
         StringRefresh(model.refreshing, model::refresh) {
             val now = state
@@ -245,19 +239,4 @@ private fun trendNote(trend: Double?): String? {
         percent > 0 -> stringResource(R.string.trend_more, abs(percent))
         else -> stringResource(R.string.trend_less, abs(percent))
     }
-}
-
-/**
- * Asks for every metric at once. Android stops asking after the second no, without a word, so a
- * request that returns with nothing opens Health Connect's own page.
- */
-@Composable
-fun rememberAllow(onDone: () -> Unit): () -> Unit {
-    val context = LocalContext.current
-    var refused by rememberSaveable { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        refused = DailyReader.permission(Metric.Steps) !in granted
-        onDone()
-    }
-    return { if (refused) context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) else ask.launch(DailyReader.permissions) }
 }

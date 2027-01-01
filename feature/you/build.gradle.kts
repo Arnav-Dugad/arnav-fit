@@ -6,8 +6,8 @@ plugins {
 dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
+    implementation(projects.core.health)
     implementation(projects.core.model)
-    implementation(libs.androidx.health.connect)
     implementation(libs.androidx.lifecycle.compose)
     implementation(libs.androidx.lifecycle.viewmodel)
 }
